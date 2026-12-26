@@ -347,11 +347,22 @@ dialog[open]::backdrop{background:rgba(43,7,25,.5);backdrop-filter:blur(6px);-we
 .order-hint small{display:block;font:600 13px/1.5 var(--font);color:var(--ink-2)}
 .order-actions{display:grid;gap:8px}
 .order-actions .pill{width:100%}
-.order-flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;padding:0;list-style:none}
-.order-flow li{display:inline-flex;align-items:center;gap:6px;font:700 12.5px/1 var(--font);color:var(--ink-2);background:var(--wash);border-radius:999px;padding:8px 12px;white-space:nowrap;font-variant-numeric:slashed-zero}
-.order-flow li.on{background:var(--ink);color:#fff}
-.order-eta{margin:0 0 14px;font:600 13.5px/1.45 var(--font);color:var(--ink-2)}
-.order-eta b{color:var(--ink);font-weight:800}
+/* reserve dialog — 4-step progress rail */
+.flow{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;margin:4px 0 12px;padding:0;list-style:none}
+.flow::before{content:"";position:absolute;left:12.5%;right:12.5%;top:19px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--ink) 0%,var(--soft-2) 46%,var(--soft-2) 100%)}
+.flow-step{position:relative;display:grid;justify-items:center;gap:8px;text-align:center}
+.flow-dot{position:relative;z-index:1;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--wash);color:var(--ink-2);font:800 14.5px/1 var(--font);font-variant-numeric:slashed-zero;box-shadow:0 0 0 3px var(--paper),inset 0 0 0 2px var(--soft-2)}
+.flow-step.on .flow-dot{background:var(--ink);color:#fff;box-shadow:0 0 0 3px var(--paper),0 0 0 6px rgba(255,45,149,.26),0 12px 22px -10px rgba(var(--sh-tint),.85)}
+.flow-name{font:700 12px/1.1 var(--font);letter-spacing:-.01em;color:var(--ink-2);white-space:nowrap}
+.flow-step.on .flow-name{color:var(--ink);font-weight:800}
+dialog[open] .flow-step{animation:flowIn .5s var(--ease-out) both}
+dialog[open] .flow-step:nth-child(2){animation-delay:.06s}
+dialog[open] .flow-step:nth-child(3){animation-delay:.12s}
+dialog[open] .flow-step:nth-child(4){animation-delay:.18s}
+@keyframes flowIn{from{opacity:0;transform:translateY(6px) scale(.92)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){dialog[open] .flow-step{animation:none}}
+.order-eta{display:flex;align-items:flex-start;gap:9px;margin:0 0 14px;padding:11px 13px;border-radius:14px;background:var(--wash);font:600 13px/1.45 var(--font);color:var(--ink-2)}
+.order-eta::before{content:"";flex:none;width:8px;height:8px;margin-top:5px;border-radius:50%;background:var(--pink)}
 .order-close{margin:14px 0 0;text-align:center}
 #msg{min-height:110px;font-size:13.5px;font-variant-numeric:slashed-zero}
 dialog.zoom-modal{width:min(560px,calc(100vw - 24px));padding:10px}
@@ -712,11 +723,11 @@ html{scrollbar-width:thin;scrollbar-color:var(--pink-deep) transparent}
   </div>
   <div class="sheet-body">
     <div class="order-item" id="orderItem" hidden></div>
-    <ol class="order-flow" aria-label="How it works">
-      <li class="on" aria-current="step">1 Reserve</li>
-      <li>2 Pay</li>
-      <li>3 Ship</li>
-      <li>4 Receive</li>
+    <ol class="flow" aria-label="How it works">
+      <li class="flow-step on" aria-current="step"><span class="flow-dot">1</span><span class="flow-name">Reserve</span></li>
+      <li class="flow-step"><span class="flow-dot">2</span><span class="flow-name">Pay</span></li>
+      <li class="flow-step"><span class="flow-dot">3</span><span class="flow-name">Ship</span></li>
+      <li class="flow-step"><span class="flow-dot">4</span><span class="flow-name">Receive</span></li>
     </ol>
     <p class="order-eta" id="orderEta" hidden></p>
     <form id="orderForm" novalidate>
