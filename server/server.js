@@ -37,7 +37,7 @@ fs.mkdirSync(UPLOADS, { recursive: true });
 })(path.join(__dirname, ".env"));
 
 const PORT = Number(process.env.PORT) || 8080;
-const HOST = process.env.HOST || "127.0.0.1";
+const HOST = process.env.HOST || (process.env.PORT ? "0.0.0.0" : "127.0.0.1");
 const SITE_ORIGIN = String(process.env.SITE_ORIGIN || "").replace(/\/+$/, "");
 const SHEET_ID = String(process.env.GOOGLE_SHEET_ID || "").trim();
 const SHEET_WEBAPP = String(process.env.GOOGLE_SHEETS_WEBAPP_URL || "").trim();
