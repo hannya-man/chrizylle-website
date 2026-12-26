@@ -6,6 +6,9 @@ name: Keep Studio awake
 on:
   schedule:
     - cron: "*/10 * * * *"
+  push:
+    paths:
+      - ".github/workflows/keep-awake.yml"
   workflow_dispatch:
 
 permissions: {}
