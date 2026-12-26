@@ -1540,7 +1540,15 @@ function renderTotpSetup(r, msg) {
   gate.replaceChildren();
   gate.append(gateIcon(ICON.clock));
   gate.append(el("h3", "gate-title", "Set up Google Authenticator"));
-  gate.append(el("p", "gate-note", "In Google Authenticator, tap + and choose “Enter a setup key”. Name it angel_inlace, paste the key below, and keep Time based on."));
+  gate.append(el("p", "gate-note", "Scan this QR code with Google Authenticator, or paste the key below. Name it angel_inlace and keep Time based on."));
+  if (r.qr) {
+    const qrImg = el("img");
+    qrImg.src = r.qr;
+    qrImg.alt = "QR code for Google Authenticator";
+    qrImg.width = 180; qrImg.height = 180;
+    qrImg.style.display = "block"; qrImg.style.margin = "12px auto"; qrImg.style.borderRadius = "12px"; qrImg.style.background = "#fff"; qrImg.style.padding = "8px";
+    gate.append(qrImg);
+  }
   const box = el("div", "secret-box");
   box.append(el("code", "", r.secret.replace(/(.{4})/g, "$1 ").trim()));
   const copyB = el("button", "mini", "Copy key");

@@ -5,6 +5,7 @@
 // Run:  npm install && npm start      (inside the server folder)
 
 import express from "express";
+import QRCode from "qrcode";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -549,7 +550,9 @@ app.post("/api/setup/totp/begin", authorizeSetup, wrap(async (req, res) => {
   const secret = b32enc(crypto.randomBytes(20));
   const id = newChallenge({ secret, kind: "totpreg" });
   const uri = `otpauth://totp/${encodeURIComponent("angel_inlace:admin")}?secret=${secret}&issuer=angel_inlace&algorithm=SHA1&digits=6&period=30`;
-  res.json({ id, secret, uri });
+  let qr = "";
+  try { qr = await QRCode.toDataURL(uri, { margin: 1, width: 180 }); } catch (e) { qr = ""; }
+  res.json({ id, secret, uri, qr });
 }));
 app.post("/api/setup/totp/verify", authorizeSetup, wrap(async (req, res) => {
   const id = String((req.body && req.body.id) || "");
