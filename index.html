@@ -789,10 +789,12 @@ function priceText(x) {
 
 /* ================= API ================= */
 let setupTicket = "";
+let passkeyInvite = "";
 async function api(path, opts) {
   opts = opts || {};
   const headers = Object.assign({ "Content-Type": "application/json", "X-Requested-With": "ai-admin" }, opts.headers || {});
   if (setupTicket) headers["X-Setup-Ticket"] = setupTicket;
+  if (passkeyInvite) headers["X-Passkey-Invite"] = passkeyInvite;
   let res;
   try {
     res = await fetch(path, {
@@ -1461,6 +1463,35 @@ async function renderGate() {
     gate.append(b);
     setTimeout(() => inp.focus(), 60);
   }
+  const invToggle = el("button", "mini", "Join as admin with an invite code");
+  invToggle.type = "button";
+  invToggle.style.marginTop = "10px";
+  invToggle.addEventListener("click", () => {
+    const f = el("label", "field");
+    f.append(el("span", "", "Invite code"));
+    const inp = el("input"); inp.type = "password"; inp.autocomplete = "off"; inp.placeholder = "Paste the code"; inp.setAttribute("aria-label", "Invite code");
+    f.append(inp);
+    const b2 = el("button", "pill pill--dark pill--block", "Continue"); b2.type = "button";
+    const submit = async () => {
+      msg.textContent = "";
+      b2.disabled = true;
+      try {
+        passkeyInvite = inp.value.trim();
+        if (!passkeyInvite) { msg.textContent = "Paste the invite code."; b2.disabled = false; return; }
+        await renderSetupMethods(true);
+      } catch (e) { msg.textContent = e.message; b2.disabled = false; inp.focus(); }
+    };
+    b2.addEventListener("click", submit);
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); submit(); } });
+    // replace gate contents with invite form
+    gate.replaceChildren();
+    gate.append(gateIcon(ICON.lock));
+    gate.append(el("h3", "gate-title", "Join as admin"));
+    gate.append(el("p", "gate-note", "Paste the invite code you were given. It works once and expires in 10 minutes."));
+    gate.append(f, b2, msg);
+    setTimeout(() => inp.focus(), 60);
+  });
+  gate.append(invToggle);
   gate.append(msg);
 }
 function authRow(iconSvg, title, sub, onClick, disabled) {
@@ -1473,21 +1504,21 @@ function authRow(iconSvg, title, sub, onClick, disabled) {
   if (disabled) b.disabled = true; else b.addEventListener("click", onClick);
   return b;
 }
-async function renderSetupMethods() {
+async function renderSetupMethods(inviteMode) {
   const gate = $("#admGate");
   gate.replaceChildren();
   gate.append(gateIcon(ICON.lock));
-  gate.append(el("h3", "gate-title", "Choose how to sign in"));
-  gate.append(el("p", "gate-note", "Pick one now. You can add the other later under Security."));
+  gate.append(el("h3", "gate-title", inviteMode ? "Register your passkey" : "Choose how to sign in"));
+  gate.append(el("p", "gate-note", inviteMode ? "Register a passkey for this device. After that you are signed in as an admin." : "Pick one now. You can add the other later under Security."));
   const msg = el("p", "form-msg");
   msg.setAttribute("role", "status");
   const sup = await passkeySupport();
   gate.append(authRow(ICON.key, "Biometrics / passkey", sup.ok ? "Face ID, fingerprint, Windows Hello, or your device PIN" : sup.reason, async () => {
     msg.textContent = "";
-    try { await setupPasskey(); await onSignedIn("Passkey added. Admin unlocked ♡"); }
+    try { await setupPasskey(); passkeyInvite = ""; await onSignedIn("Passkey added. Admin unlocked ♡"); }
     catch (e) { msg.textContent = passkeyErrText(e); }
   }, !sup.ok));
-  gate.append(authRow(ICON.clock, "Google Authenticator", "Get a 6-digit code from the app", () => beginTotpSetup(msg)));
+  if (!inviteMode) gate.append(authRow(ICON.clock, "Google Authenticator", "Get a 6-digit code from the app", () => beginTotpSetup(msg)));
   gate.append(msg);
 }
 async function setupPasskey() {
@@ -1737,15 +1768,13 @@ async function renderSecurity() {
   const r1 = el("div", "sec-row");
   const i1 = el("div");
   i1.append(el("b", "", "Passkey / biometrics"), el("small", "", st.passkey ? "On · verified by the server" : (sup.ok ? "Not set up" : sup.reason)));
-  if (!st.passkey) {
-    const b = el("button", "mini", "Set up"); b.type = "button";
-    if (!sup.ok) b.disabled = true;
-    b.addEventListener("click", async () => {
-      try { await setupPasskey(); toast("Passkey added ♡"); renderSecurity(); }
-      catch (e) { toast(passkeyErrText(e)); }
-    });
-    r1.append(i1, b);
-  } else r1.append(i1);
+  const passkeyBtn = el("button", "mini", st.passkey ? "Add another passkey" : "Set up"); passkeyBtn.type = "button";
+  if (!sup.ok) passkeyBtn.disabled = true;
+  passkeyBtn.addEventListener("click", async () => {
+    try { await setupPasskey(); toast("Passkey added ♡"); renderSecurity(); }
+    catch (e) { toast(passkeyErrText(e)); }
+  });
+  r1.append(i1, passkeyBtn);
   box.append(r1);
   const r2 = el("div", "sec-row");
   const i2 = el("div");
@@ -1756,6 +1785,27 @@ async function renderSecurity() {
     r2.append(i2, b);
   } else r2.append(i2);
   box.append(r2);
+  const rInv = el("div", "sec-row");
+  const iInv = el("div");
+  iInv.append(el("b", "", "Invite another admin"), el("small", "", "Give someone a one-time code to register their own passkey"));
+  const invBtn = el("button", "mini", "Create invite"); invBtn.type = "button";
+  invBtn.addEventListener("click", async () => {
+    try {
+      const r = await api("/api/admin/passkey/invite", { method: "POST" });
+      const box2 = el("div", "secret-box");
+      box2.append(el("code", "", r.ticket));
+      const copyB = el("button", "mini", "Copy code"); copyB.type = "button";
+      copyB.addEventListener("click", async () => { toast((await copyText(r.ticket)) ? "Invite code copied." : "Copy the code by hand."); });
+      box2.append(copyB);
+      const note = el("p", "form-msg");
+      note.textContent = "Share this code. It expires in 10 minutes and works once. The other person opens the site, clicks Admin, then “Join as admin with an invite code”.";
+      // replace the invite row content
+      rInv.replaceChildren(iInv, box2);
+      rInv.append(note);
+    } catch (e) { toast(e.message || "Could not create invite."); }
+  });
+  rInv.append(iInv, invBtn);
+  box.append(rInv);
   const r3 = el("div", "sec-row");
   r3.append(el("small", "", "Signed-in sessions end after " + ((status && status.sessionMinutes) || 480) + " minutes without use."));
   box.append(r3);

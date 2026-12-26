@@ -193,6 +193,7 @@ function checkTotp(secret, code, lastStep) {
 const sessions = new Map(); // token -> { exp, created }
 const setupTickets = new Map(); // ticket -> exp
 const challenges = new Map(); // id -> { challenge|secret, origin, rpID, exp, kind }
+const passkeyInvites = new Map(); // ticket -> exp
 function parseCookies(req) {
   const out = {};
   const raw = String(req.headers.cookie || "");
@@ -247,6 +248,13 @@ function authorizeSetup(req, res, next) {
   const exp = setupTickets.get(ticket);
   if (!exp || exp < Date.now()) return res.status(401).json({ error: "Setup session expired. Enter the setup token again." });
   next();
+}
+function authorizePasskeyReg(req, res, next) {
+  if (sessionFromReq(req)) return next();
+  const invite = String(req.headers["x-passkey-invite"] || "").trim();
+  const iexp = passkeyInvites.get(invite);
+  if (invite && iexp && iexp > Date.now()) return next();
+  return authorizeSetup(req, res, next);
 }
 function newChallenge(data) {
   const id = crypto.randomBytes(12).toString("base64url");
@@ -490,7 +498,7 @@ app.post("/api/setup/token", wrap(async (req, res) => {
 }));
 
 /* --- setup: passkey --- */
-app.post("/api/setup/passkey/options", authorizeSetup, wrap(async (req, res) => {
+app.post("/api/setup/passkey/options", authorizePasskeyReg, wrap(async (req, res) => {
   const origin = getOrigin(req), rpID = getRpID(req);
   const auth = getAuth();
   const options = await generateRegistrationOptions({
@@ -508,7 +516,7 @@ app.post("/api/setup/passkey/options", authorizeSetup, wrap(async (req, res) => 
   const id = newChallenge({ challenge: options.challenge, origin, rpID, kind: "reg" });
   res.json({ id, options });
 }));
-app.post("/api/setup/passkey/verify", authorizeSetup, wrap(async (req, res) => {
+app.post("/api/setup/passkey/verify", authorizePasskeyReg, wrap(async (req, res) => {
   const id = String((req.body && req.body.id) || "");
   const ch = challenges.get(id);
   challenges.delete(id);
@@ -530,6 +538,8 @@ app.post("/api/setup/passkey/verify", authorizeSetup, wrap(async (req, res) => {
   auth.passkeys = auth.passkeys.filter(p => p.id !== cred.id);
   auth.passkeys.push({ id: cred.id, publicKey: Buffer.from(cred.publicKey).toString("base64url"), counter: cred.counter || 0, transports: cred.transports || [], createdAt: Date.now() });
   setAuth(auth);
+  const usedInvite = String(req.headers["x-passkey-invite"] || "").trim();
+  if (usedInvite && passkeyInvites.has(usedInvite)) passkeyInvites.delete(usedInvite);
   startSession(req, res);
   res.json({ ok: true, authenticated: true });
 }));
@@ -636,6 +646,11 @@ app.put("/api/admin/items/:id", requireAdmin, wrap(async (req, res) => {
 app.delete("/api/admin/items/:id", requireAdmin, wrap(async (req, res) => {
   await itemDelete(String(req.params.id));
   res.json({ ok: true });
+}));
+app.post("/api/admin/passkey/invite", requireAdmin, wrap(async (req, res) => {
+  const ticket = crypto.randomBytes(24).toString("base64url");
+  passkeyInvites.set(ticket, Date.now() + 10 * 60 * 1000);
+  res.json({ ok: true, ticket });
 }));
 app.post("/api/admin/import-seed", requireAdmin, wrap(async (req, res) => {
   const count = await importSeed();
