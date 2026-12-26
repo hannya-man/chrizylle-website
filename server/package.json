@@ -1,0 +1,14 @@
+{
+  "name": "angel-inlace-admin",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Secure admin server for angel_inlace: server-verified passkey / Google Authenticator login and Google Sheet item writes.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "^13.2.2",
+    "express": "^4.21.2"
+  }
+}
