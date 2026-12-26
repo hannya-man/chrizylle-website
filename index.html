@@ -2342,10 +2342,6 @@ $("#fBackFile").addEventListener("change", e => onFileChange(e.target, "back"));
 function boot() {
   $("#year").textContent = String(new Date().getFullYear());
   const sp = String(SALE_PRICE || "").replace(/^₱/, "").trim();
-  const bp = String(BULK_PRICE || "").replace(/^₱/, "").trim();
-  const label = String(SALE_LABEL || "").trim();
-  $("#saleText").textContent = !sp ? "Prices in pesos."
-    : (label ? label + ": " : "") + `every piece ₱${sp}` + (bp ? `. ₱${bp} each at ${BULK_MIN} or more` : "") + ".";
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => moveTabPill(true)).catch(() => {});
   const reveals = $$(".reveal");
   if ("IntersectionObserver" in window && !reduceMotion.matches) {
