@@ -1,0 +1,17 @@
+[Unit]
+Description=angel_inlace admin + shop server
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/angel-inlace
+Environment=NODE_ENV=production
+Environment=PORT=8080
+Environment=HOST=127.0.0.1
+Environment=SITE_ORIGIN=https://your-domain.example
+ExecStart=/usr/bin/node /opt/angel-inlace/server/server.js
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
