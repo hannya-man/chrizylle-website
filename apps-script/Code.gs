@@ -19,7 +19,7 @@
  * 8. Restart the server.
  */
 
-const HEADERS = ["id", "name", "category", "size", "details", "price", "status", "ownPrice", "photo", "back", "createdAt"];
+const HEADERS = ["id", "name", "category", "size", "details", "price", "status", "ownPrice", "photo", "back", "createdAt", "arrival"];
 
 function setupSheet() {
   const sh = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
@@ -62,7 +62,8 @@ function doPost(e) {
         String(item.ownPrice ? "1" : ""),
         String(item.photo || ""),
         String(item.back || ""),
-        String(item.createdAt || Date.now())
+        String(item.createdAt || Date.now()),
+        String(item.arrival || "")
       ];
       if (row) {
         sh.getRange(row, 1, 1, HEADERS.length).setValues([values]);

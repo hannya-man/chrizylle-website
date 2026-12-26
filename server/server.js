@@ -96,12 +96,13 @@ function normalizeItem(raw) {
     price: /^\d{0,7}(\.\d{1,2})?$/.test(price) ? price : "",
     status: clean(raw.status, 12).toLowerCase() === "sold" ? "sold" : "available",
     ownPrice,
+    arrival: clean(raw.arrival !== undefined ? raw.arrival : raw.arrives, 40),
     photo: safeImage(raw.photo),
     back: safeImage(raw.back)
   };
 }
 function publicFields(it) {
-  return { name: it.name, category: it.category, size: it.size, details: it.details, price: it.price, status: it.status, ownPrice: !!it.ownPrice, photo: it.photo, back: it.back };
+  return { name: it.name, category: it.category, size: it.size, details: it.details, price: it.price, status: it.status, ownPrice: !!it.ownPrice, arrival: it.arrival, photo: it.photo, back: it.back };
 }
 
 /* ---------- auth store ---------- */
@@ -440,7 +441,7 @@ app.disable("x-powered-by");
 if (process.env.TRUST_PROXY === "1") app.set("trust proxy", 1);
 app.use(express.json({ limit: "5mb" }));
 
-const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://docs.google.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");

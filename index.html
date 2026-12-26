@@ -9,7 +9,7 @@
 <meta name="color-scheme" content="light">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="author" content="angel_inlace">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://docs.google.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="angel_inlace">
 <meta property="og:title" content="angel_inlace — pre-loved clothes, picked for gyaru">
@@ -208,8 +208,11 @@ button{font:inherit;color:inherit;white-space:nowrap}
 .flip:hover{transform:translateY(-2px)}
 .sold-tag{position:absolute;top:12px;left:12px;z-index:2;background:var(--ink);color:#fff;font:700 12px/1 var(--font);padding:7px 11px;border-radius:999px;pointer-events:none}
 .sale-tag{position:absolute;top:12px;left:12px;z-index:2;background:var(--pink-deep);color:#fff;font:700 12px/1 var(--font);padding:7px 11px;border-radius:999px;pointer-events:none;letter-spacing:.02em;text-transform:uppercase;box-shadow:0 6px 14px -6px rgba(var(--sh-tint),.45)}
-.tile.sold .media img{filter:grayscale(.35)}
+.sold-stamp{position:absolute;inset:0;z-index:1;display:grid;place-items:center;background:rgba(43,7,25,.3);pointer-events:none}
+.sold-stamp span{display:inline-block;font:800 clamp(1.35rem,7.5vw,1.9rem)/1 var(--font);letter-spacing:.05em;text-transform:uppercase;color:#fff;background:var(--ink);border:3px solid rgba(255,255,255,.94);padding:9px 16px 10px;border-radius:14px;transform:rotate(-9deg);box-shadow:0 18px 30px -14px rgba(43,7,25,.85)}
+.tile.sold .media img{filter:grayscale(1) contrast(.9) brightness(.86)}
 .tile.sold .price{text-decoration:line-through;color:var(--ink-2)}
+.tile.sold h3{color:var(--ink-2)}
 .pic-empty{position:absolute;inset:0;display:grid;place-items:center;background:var(--wash);color:var(--ink-2);font:700 13px var(--font);text-align:center;padding:10px}
 /* liquid heart */
 @property --fill{syntax:"<number>";inherits:true;initial-value:0}
@@ -233,6 +236,8 @@ button{font:inherit;color:inherit;white-space:nowrap}
 .buy:hover{background:var(--pink-dark)}
 .buy:active{transform:scale(.94)}
 .buy:disabled{opacity:.4;cursor:default;background:var(--ink);color:#fff}
+.buy--sold{background:var(--wash);color:var(--ink-2);box-shadow:inset 0 0 0 2px rgba(43,7,25,.18)}
+.buy--sold:hover{background:var(--soft)}
 .empty{margin:34px 0 6px;text-align:center;color:var(--ink-2);font:600 15px/1.5 var(--font)}
 .empty p{margin:0}
 .empty .pill{margin-top:16px}
@@ -258,6 +263,25 @@ button{font:inherit;color:inherit;white-space:nowrap}
 .ship-bar b{font:800 13px/1 var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--pink-dark)}
 .ship-bar span{font:600 14.5px/1.3 var(--font);color:var(--ink)}
 .ship-bar strong{font-weight:800}
+
+/* how it works — four steps on one rail */
+.process{list-style:none;margin:26px 0 0;padding:0;position:relative;display:grid;gap:24px;counter-reset:step}
+.process::before{content:"";position:absolute;left:27px;top:34px;bottom:34px;width:3px;border-radius:3px;background:linear-gradient(var(--ink),var(--pink-deep));opacity:.38;transform:scaleY(0);transform-origin:top center;transition:transform .9s var(--ease-out)}
+.process.in::before{transform:none}
+.step{position:relative;counter-increment:step;display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:16px;align-items:start}
+.step::before{content:counter(step,decimal-leading-zero);position:relative;z-index:1;grid-row:1/span 2;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font:800 19px/1 var(--font);font-variant-numeric:slashed-zero;box-shadow:0 12px 22px -12px rgba(var(--sh-tint),.75);transition:transform .45s var(--spring)}
+.step:hover::before{transform:scale(1.08)}
+.step:last-child::before{background:var(--pink);color:var(--ink)}
+.step h3{font:800 1.3rem/1.1 var(--font);letter-spacing:-.03em;margin:8px 0 6px}
+.step p{margin:0;font:600 15px/1.45 var(--font);color:var(--ink-2);max-width:36ch}
+@media(min-width:860px){
+  .process{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+  .process::before{left:28px;right:28px;top:27px;bottom:auto;width:auto;height:3px;transform:scaleX(0);transform-origin:left center}
+  .process.in::before{transform:none}
+  .step{display:block}
+  .step::before{margin-bottom:16px}
+  .step h3{margin:0 0 6px}
+}
 
 /* reviews — real messages, quote marks hang outside the text */
 .reviews{margin-top:clamp(30px,5vw,48px)}
@@ -323,11 +347,19 @@ dialog[open]::backdrop{background:rgba(43,7,25,.5);backdrop-filter:blur(6px);-we
 .order-hint small{display:block;font:600 13px/1.5 var(--font);color:var(--ink-2)}
 .order-actions{display:grid;gap:8px}
 .order-actions .pill{width:100%}
+.order-flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;padding:0;list-style:none}
+.order-flow li{display:inline-flex;align-items:center;gap:6px;font:700 12.5px/1 var(--font);color:var(--ink-2);background:var(--wash);border-radius:999px;padding:8px 12px;white-space:nowrap;font-variant-numeric:slashed-zero}
+.order-flow li.on{background:var(--ink);color:#fff}
+.order-eta{margin:0 0 14px;font:600 13.5px/1.45 var(--font);color:var(--ink-2)}
+.order-eta b{color:var(--ink);font-weight:800}
 .order-close{margin:14px 0 0;text-align:center}
 #msg{min-height:110px;font-size:13.5px;font-variant-numeric:slashed-zero}
 dialog.zoom-modal{width:min(560px,calc(100vw - 24px));padding:10px}
 .zoom-stage{position:relative;background:var(--wash);border-radius:20px;overflow:hidden;min-height:100px}
 .zoom-stage img{width:100%;max-height:64svh;object-fit:contain}
+.zoom-modal.sold .zoom-stage img{filter:grayscale(1) contrast(.9) brightness(.86)}
+.zoom-eta{margin:10px 2px 0;font:700 13.5px/1.45 var(--font);color:var(--ink-2)}
+.zoom-eta b{color:var(--ink);font-weight:800}
 .zoom-bar{display:flex;align-items:center;gap:10px;padding:10px 2px 2px}
 .zoom-cap{flex:1 1 auto;font:800 15px/1.3 var(--font);margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .zoom-details{margin:8px 2px 2px;font:500 14px/1.45 var(--font);color:var(--ink);opacity:.85;overflow-wrap:break-word;word-break:break-word;max-height:120px;overflow:auto;white-space:pre-wrap}
@@ -573,6 +605,35 @@ html{scrollbar-width:thin;scrollbar-color:var(--pink-deep) transparent}
   </div>
 </section>
 
+<section class="section" id="process" aria-labelledby="procTitle">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <div>
+        <h2 class="sec-title" id="procTitle">How it works</h2>
+        <p class="sec-sub">From our rack to your door.</p>
+      </div>
+    </header>
+    <ol class="process reveal">
+      <li class="step">
+        <h3>Reserve</h3>
+        <p>Tap Reserve on a piece. Send your name, address, and number in chat.</p>
+      </li>
+      <li class="step">
+        <h3>Pay</h3>
+        <p>Pay by GCash or GoTyme. Pay in full, or 50% down to hold it for 24 hours.</p>
+      </li>
+      <li class="step">
+        <h3>Ship</h3>
+        <p>We pack it and ship every Wednesday by J&amp;T.</p>
+      </li>
+      <li class="step">
+        <h3>Receive</h3>
+        <p>The owner gives your arrival date in chat. Then unbox it.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
 <section class="section" id="info">
   <div class="wrap">
     <header class="sec-head reveal">
@@ -651,6 +712,13 @@ html{scrollbar-width:thin;scrollbar-color:var(--pink-deep) transparent}
   </div>
   <div class="sheet-body">
     <div class="order-item" id="orderItem" hidden></div>
+    <ol class="order-flow" aria-label="How it works">
+      <li class="on" aria-current="step">1 Reserve</li>
+      <li>2 Pay</li>
+      <li>3 Ship</li>
+      <li>4 Receive</li>
+    </ol>
+    <p class="order-eta" id="orderEta" hidden></p>
     <form id="orderForm" novalidate>
       <label class="field"><span>Complete name</span><input id="fn" name="name" autocomplete="name" maxlength="80" required></label>
       <label class="field"><span>Complete address</span><input id="fa" name="address" autocomplete="street-address" maxlength="160" required></label>
@@ -677,6 +745,7 @@ html{scrollbar-width:thin;scrollbar-color:var(--pink-deep) transparent}
     </div>
   </div>
   <p class="zoom-details" id="zoomDetails" hidden></p>
+  <p class="zoom-eta" id="zoomEta" hidden></p>
 </dialog>
 
 <dialog id="admin" class="sheet sheet--wide" aria-labelledby="adminTitle">
@@ -724,8 +793,9 @@ html{scrollbar-width:thin;scrollbar-color:var(--pink-deep) transparent}
             <div class="field"><span>Photo upload</span><label class="sr-only" for="fPhotoFile">Upload photo</label><input id="fPhotoFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><label class="sr-only" for="fBackFile">Upload back photo</label><input id="fBackFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" style="margin-top:8px"></div>
           </div>
           <label class="field"><span>Details</span><textarea id="fDetails" rows="2" maxlength="240" placeholder="Waist, length, flaws..."></textarea></label>
+          <label class="field"><span>Arrives by</span><input id="fArrival" maxlength="40" autocomplete="off" placeholder="e.g. Dec 30"></label>
           <div class="switch-field">
-            <span>Sold out<small>Hides the Reserve button on the shop</small></span>
+            <span>Sold out<small>Marks it Sold on the shop; photo turns black and white</small></span>
             <span id="fSoldWrap"></span>
           </div>
           <div class="switch-field">
@@ -821,6 +891,7 @@ function normalizeItem(raw) {
     price,
     status: clean(raw.status, 12).toLowerCase() === "sold" ? "sold" : "available",
     ownPrice,
+    arrival: clean(raw.arrival !== undefined ? raw.arrival : raw.arrives, 40),
     photo: safePhoto(raw.photo),
     back: safePhoto(raw.back)
   };
@@ -914,18 +985,20 @@ async function holdSkeleton() {
 }
 async function loadItems(force) {
   const first = firstLoad;
-  // 1) secure server
-  try {
-    const r = await api("/api/items");
-    source = r.source || "server";
-    baseItems = (r.items || []).map(normalizeItem).filter(Boolean);
-    if (first) await holdSkeleton();
-    loading = false;
-    note = "";
-    draw(first);
-    return true;
-  } catch (e) {
-    if (!e.offline) note = "Items could not load. Refresh the page or message us.";
+  // 1) secure server (Studio host only)
+  if (ON_STUDIO_HOST) {
+    try {
+      const r = await api("/api/items");
+      source = r.source || "server";
+      baseItems = (r.items || []).map(normalizeItem).filter(Boolean);
+      if (first) await holdSkeleton();
+      loading = false;
+      note = "";
+      draw(first);
+      return true;
+    } catch (e) {
+      if (!e.offline) note = "Items could not load. Refresh the page or message us.";
+    }
   }
   // 2) static hosting: optional public Google Sheet read
   if (SHEET_ID) {
@@ -1065,8 +1138,11 @@ function buildTile(x, i) {
   paintHeart(h);
   h.addEventListener("click", () => toggleLike(x, h));
   media.append(h);
-  if (sold) media.append(el("span", "sold-tag", "Sold"));
-  else if (!keepsOwnPrice(x) && String(SALE_PRICE || "").trim()) media.append(el("span", "sale-tag", "Sale"));
+  if (sold) {
+    const stamp = el("div", "sold-stamp");
+    stamp.append(el("span", "", "Sold"));
+    media.append(stamp);
+  } else if (!keepsOwnPrice(x) && String(SALE_PRICE || "").trim()) media.append(el("span", "sale-tag", "Sale"));
   card.append(media);
   const body = el("div", "tile-body");
   body.append(el("h3", "", x.name));
@@ -1074,10 +1150,12 @@ function buildTile(x, i) {
   body.append(el("p", "meta", meta || " "));
   const foot = el("div", "tile-foot");
   foot.append(el("span", "price", priceText(x)));
-  const buy = el("button", "buy", sold ? "Sold" : "Reserve");
+  const buy = el("button", "buy" + (sold ? " buy--sold" : ""), sold ? "Sold" : "Reserve");
   buy.type = "button";
-  buy.disabled = sold;
-  if (!sold) buy.addEventListener("click", () => ask(`Mine po: ${x.name} (${x.size || "size not listed"}), ${priceText(x)}. Still available?`, x));
+  if (sold) {
+    buy.setAttribute("aria-disabled", "true");
+    buy.addEventListener("click", () => toast("This piece is already sold. ♡"));
+  } else buy.addEventListener("click", () => ask(`Mine po: ${x.name} (${x.size || "size not listed"}), ${priceText(x)}. Still available?`, x));
   foot.append(buy);
   body.append(foot);
   card.append(body);
@@ -1217,7 +1295,10 @@ function renderZoom() {
   const img = $("#zoomImg");
   img.src = zoomSide === "back" ? x.back : x.photo;
   img.alt = x.name + (zoomSide === "back" ? " — back" : " — front");
-  $("#zoomCap").textContent = x.name;
+  $("#zoomCap").textContent = x.name + (x.status === "sold" ? " · Sold" : "");
+  const zeta = $("#zoomEta");
+  if (x.arrival) { zeta.textContent = "Arrival: " + x.arrival; zeta.hidden = false; } else { zeta.textContent = ""; zeta.hidden = true; }
+  $("#zoom").classList.toggle("sold", x.status === "sold");
   const zd = $("#zoomDetails");
   const d = String(x.details || "").trim();
   if (d) { zd.textContent = d; zd.hidden = false; } else { zd.textContent = ""; zd.hidden = true; }
@@ -1248,6 +1329,9 @@ function ask(text, item) {
     box.append(el("b", "", "Your picks"));
   }
   box.hidden = false;
+  const eta = $("#orderEta");
+  if (item && item.arrival) { eta.textContent = "Arrival: " + item.arrival; eta.hidden = false; }
+  else { eta.textContent = "The owner gives your arrival date in chat."; eta.hidden = false; }
   fill();
   openDlg($("#dlg"));
   setTimeout(() => { if ($("#dlg").open) $("#fn").focus({ preventScroll: true }); }, 60);
@@ -1884,7 +1968,7 @@ function renderAdminList() {
     if (x.photo) { const im = el("img"); im.src = x.photo; im.alt = ""; im.loading = "lazy"; th.append(im); } else th.textContent = "♡";
     const info = el("div", "adm-info");
     info.append(el("b", "", x.name));
-    info.append(el("small", "", [x.category, x.size, priceText(x), x.status === "sold" ? "SOLDOUT" : "available"].join(" · ")));
+    info.append(el("small", "", [x.category, x.size, priceText(x), x.status === "sold" ? "SOLDOUT" : "available", x.arrival ? "arrives " + x.arrival : ""].filter(Boolean).join(" · ")));
     const acts = el("div", "adm-actions");
     acts.append(makeSwitch(x.status === "sold", "Sold out: " + x.name, next => setSold(x, next)));
     const e2 = el("button", "mini", "Edit");
@@ -1979,6 +2063,7 @@ function openItemForm(item) {
   $("#fSize").value = item ? item.size : "";
   $("#fDetails").value = item ? item.details : "";
   $("#fPrice").value = item ? item.price : "";
+  $("#fArrival").value = item ? (item.arrival || "") : "";
   $("#fPhotoUrl").value = item ? item.photo : "";
   renderSoldSwitch();
   renderOwnPriceSwitch();
@@ -2067,6 +2152,7 @@ async function saveItem(ev) {
         price: priceIn,
         status: formSold ? "sold" : "available",
         ownPrice: formOwnPrice,
+        arrival: clean($("#fArrival").value, 40),
         photo: photo || "",
         back: back || ""
       };
@@ -2110,7 +2196,7 @@ async function setSold(x, next) {
   try {
     await api("/api/admin/items/" + encodeURIComponent(x.id), {
       method: "PUT",
-      body: { name: x.name, category: x.category, size: x.size, details: x.details, price: x.price, status: next ? "sold" : "available", photo: x.photo, back: x.back }
+      body: { name: x.name, category: x.category, size: x.size, details: x.details, price: x.price, status: next ? "sold" : "available", arrival: x.arrival || "", photo: x.photo, back: x.back }
     });
     await loadItems(true);
     renderAdminList();
@@ -2120,10 +2206,10 @@ async function setSold(x, next) {
   finally { saveBusy = false; }
 }
 function sheetRowsText() {
-  const cols = ["id", "name", "category", "size", "details", "price", "status", "photo", "back"];
+  const cols = ["id", "name", "category", "size", "details", "price", "status", "arrival", "photo", "back"];
   const rows = [cols.join("\t")];
   for (const x of baseItems) {
-    rows.push([x.id, x.name, x.category, x.size, x.details, x.price, x.status, x.photo, x.back].map(v => String(v == null ? "" : v).replace(/[\t\r\n]+/g, " ")).join("\t"));
+    rows.push([x.id, x.name, x.category, x.size, x.details, x.price, x.status, x.arrival || "", x.photo, x.back].map(v => String(v == null ? "" : v).replace(/[\t\r\n]+/g, " ")).join("\t"));
   }
   return { text: rows.join("\n") };
 }
