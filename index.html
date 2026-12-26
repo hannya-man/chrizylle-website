@@ -9,7 +9,7 @@
 <meta name="color-scheme" content="light">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="author" content="angel_inlace">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://docs.google.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://docs.google.com https://chrizylle-website.onrender.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="angel_inlace">
 <meta property="og:title" content="angel_inlace — pre-loved clothes, picked for gyaru">
@@ -2538,6 +2538,8 @@ function boot() {
   measureBubble();
   draw();
   loadItems(false);
+  // Wake the Studio server while the buyer looks at the shop, so the lock opens fast.
+  if (!ON_STUDIO_HOST && STUDIO_URL) { try { fetch(STUDIO_URL + "/api/status", { mode: "no-cors", cache: "no-store" }).catch(() => {}); } catch (e) {} }
   try { if (new URLSearchParams(location.search).get("studio") === "1") openAdmin(); } catch (e) {}
   moveTabPill(true);
   document.documentElement.dataset.aiReady = "1";
