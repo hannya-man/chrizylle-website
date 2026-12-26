@@ -429,6 +429,12 @@ dialog.zoom-modal{width:min(560px,calc(100vw - 24px));padding:10px}
 .hero .sub{--d:130ms}
 .hero .hero-act{--d:210ms}
 .hero .hero-photo{--d:290ms}
+/* admin gate: centered */
+#admGate{text-align:center}
+#admGate .field{justify-items:center}
+#admGate .code-boxes{display:flex;gap:8px;justify-content:center;margin:4px 0 10px}
+#admGate .code-box{width:44px;height:56px;text-align:center;font:700 22px/1 ui-monospace,SFMono-Regular,Menlo,monospace;border:0;border-radius:14px;background:var(--wash);color:var(--ink);padding:0;font-variant-numeric:slashed-zero;transition:box-shadow .2s var(--ease),background-color .2s}
+#admGate .code-box:focus{outline:none;background:var(--paper);box-shadow:0 0 0 3px var(--pink)}
 /* admin dialog: premium */
 dialog#admin{background:linear-gradient(160deg,var(--paper) 0%,var(--wash) 100%);border:1px solid var(--soft);box-shadow:0 40px 80px -30px rgba(var(--sh-tint),.55)}
 dialog#admin .sheet-head{background:linear-gradient(180deg,var(--paper),transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -1482,7 +1488,6 @@ async function renderGate() {
 
   gate.append(gateIcon(ICON.lock));
   gate.append(el("h3", "gate-title", "Welcome back"));
-  gate.append(el("p", "gate-note", "Unlock the admin studio. Your device or app proves it is you to the server."));
   if (st.passkey) {
     const sup = await passkeySupport();
     gate.append(authRow(ICON.key, "Biometrics / passkey", sup.ok ? "Use fingerprint, face, Windows Hello, or your device PIN" : sup.reason, () => loginPasskey(msg), !sup.ok));
@@ -1490,28 +1495,50 @@ async function renderGate() {
   if (st.totp) {
     if (st.passkey) gate.append(el("p", "gate-or", "or use Google Authenticator"));
     const f = el("label", "field");
-    f.append(el("span", "", "6-digit code from the app"));
-    const inp = el("input", "code-input");
-    inp.type = "text"; inp.inputMode = "numeric"; inp.autocomplete = "one-time-code"; inp.maxLength = 6; inp.placeholder = "••••••";
-    inp.setAttribute("aria-label", "6-digit code");
-    inp.addEventListener("input", () => { inp.value = inp.value.replace(/\D/g, "").slice(0, 6); });
-    f.append(inp);
+    f.append(el("span", "", "Enter the code"));
+    const wrap = el("div", "code-boxes");
+    const boxes = [];
+    for (let i = 0; i < 6; i++) {
+      const bx = el("input", "code-box");
+      bx.type = "text"; bx.inputMode = "numeric"; bx.maxLength = 1;
+      bx.autocomplete = i === 0 ? "one-time-code" : "off";
+      bx.setAttribute("aria-label", `Digit ${i + 1}`);
+      boxes.push(bx);
+      wrap.append(bx);
+    }
+    f.append(wrap);
     gate.append(f);
     const b = el("button", "pill pill--dark pill--block", "Unlock with code");
     b.type = "button";
+    const readCode = () => boxes.map(x => x.value).join("");
+    const clearBoxes = () => { boxes.forEach(x => { x.value = ""; }); boxes[0].focus(); };
+    boxes.forEach((box, i) => {
+      box.addEventListener("input", () => {
+        box.value = (box.value || "").replace(/\D/g, "").slice(0, 1);
+        if (box.value && i < 5) boxes[i + 1].focus();
+      });
+      box.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !box.value && i > 0) { boxes[i - 1].focus(); boxes[i - 1].value = ""; }
+        if (e.key === "Enter") { e.preventDefault(); submit(); }
+      });
+      box.addEventListener("paste", (e) => {
+        const t = ((e.clipboardData || window.clipboardData).getData("text") || "").replace(/\D/g, "").slice(0, 6);
+        if (t) { e.preventDefault(); t.split("").forEach((d, j) => { if (boxes[j]) boxes[j].value = d; }); boxes[Math.min(t.length, 5)].focus(); }
+      });
+    });
     const submit = async () => {
       msg.textContent = "";
-      if (!/^\d{6}$/.test(inp.value)) { msg.textContent = "Enter the 6-digit code."; inp.focus(); return; }
+      const code = readCode();
+      if (!/^\d{6}$/.test(code)) { msg.textContent = "Enter the 6-digit code."; boxes[0].focus(); return; }
       b.disabled = true;
       try {
-        await api("/api/auth/totp", { method: "POST", body: { code: inp.value } });
+        await api("/api/auth/totp", { method: "POST", body: { code } });
         await onSignedIn("Welcome back ♡");
-      } catch (e) { msg.textContent = e.message; inp.value = ""; b.disabled = false; inp.focus(); }
+      } catch (e) { msg.textContent = e.message; clearBoxes(); b.disabled = false; }
     };
     b.addEventListener("click", submit);
-    inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); submit(); } });
     gate.append(b);
-    setTimeout(() => inp.focus(), 60);
+    setTimeout(() => boxes[0].focus(), 60);
   }
   const invToggle = el("button", "mini", "Join as admin with an invite code");
   invToggle.type = "button";
@@ -1537,7 +1564,6 @@ async function renderGate() {
     gate.replaceChildren();
     gate.append(gateIcon(ICON.lock));
     gate.append(el("h3", "gate-title", "Join as admin"));
-    gate.append(el("p", "gate-note", "Paste the invite code you were given. It works once and expires in 10 minutes."));
     gate.append(f, b2, msg);
     setTimeout(() => inp.focus(), 60);
   });
