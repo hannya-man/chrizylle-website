@@ -114,6 +114,9 @@ function getAuth() {
     totp: a.totp && typeof a.totp.secret === "string" ? a.totp : null
   };
 }
+function envTotpSecret() { return String(process.env.TOTP_SECRET || "").trim(); }
+function totpSecret() { const e = envTotpSecret(); return e || (getAuth().totp && getAuth().totp.secret) || ""; }
+function authConfigured() { return !!envTotpSecret() || getAuth().passkeys.length > 0 || !!getAuth().totp; }
 function setAuth(a) { writeJson(AUTH_FILE, { passkeys: a.passkeys, totp: a.totp }); }
 function loadSetupToken() {
   const env = String(process.env.ADMIN_SETUP_TOKEN || "").trim();
@@ -464,11 +467,12 @@ function clientKey(req, prefix) { return prefix + ":" + (req.ip || req.socket.re
 /* --- status --- */
 app.get("/api/status", wrap(async (req, res) => {
   const auth = getAuth();
+  const envT = !!envTotpSecret();
   res.json({
     ok: true,
-    setup: auth.passkeys.length > 0 || !!auth.totp,
+    setup: envT || auth.passkeys.length > 0 || !!auth.totp,
     passkey: auth.passkeys.length > 0,
-    totp: !!auth.totp,
+    totp: envT || !!auth.totp,
     authenticated: !!sessionFromReq(req),
     source: sheetMode ? "sheet" : "local",
     sheetWrite: !sheetMode || !!(SHEET_WEBAPP && SHEET_SECRET),
@@ -486,7 +490,7 @@ app.get("/api/items", wrap(async (req, res) => {
 /* --- first-time setup --- */
 app.post("/api/setup/token", wrap(async (req, res) => {
   const auth = getAuth();
-  if (auth.passkeys.length || auth.totp) throw new ApiError(409, "Setup is already done. Sign in instead.");
+  if (envTotpSecret() || auth.passkeys.length || auth.totp) throw new ApiError(409, "Setup is already done. Sign in instead.");
   const key = clientKey(req, "setup");
   const wait = rateBlocked(key);
   if (wait) throw new ApiError(429, `Too many tries. Wait ${wait} seconds.`);
@@ -547,6 +551,7 @@ app.post("/api/setup/passkey/verify", authorizePasskeyReg, wrap(async (req, res)
 
 /* --- setup: Google Authenticator --- */
 app.post("/api/setup/totp/begin", authorizeSetup, wrap(async (req, res) => {
+  if (envTotpSecret()) throw new ApiError(409, "TOTP is configured via TOTP_SECRET env var.");
   const secret = b32enc(crypto.randomBytes(20));
   const id = newChallenge({ secret, kind: "totpreg" });
   const uri = `otpauth://totp/${encodeURIComponent("angel_inlace:admin")}?secret=${secret}&issuer=angel_inlace&algorithm=SHA1&digits=6&period=30`;
@@ -621,11 +626,12 @@ app.post("/api/auth/totp", wrap(async (req, res) => {
   const wait = rateBlocked(key);
   if (wait) throw new ApiError(429, `Too many tries. Wait ${wait} seconds.`);
   const auth = getAuth();
-  if (!auth.totp) throw new ApiError(400, "Google Authenticator is not set up.");
-  const step = checkTotp(auth.totp.secret, req.body && req.body.code, auth.totp.lastStep || 0);
+  const secret = envTotpSecret() || (auth.totp && auth.totp.secret);
+  if (!secret) throw new ApiError(400, "Google Authenticator is not set up.");
+  const lastStep = envTotpSecret() ? 0 : (auth.totp && auth.totp.lastStep) || 0;
+  const step = checkTotp(secret, req.body && req.body.code, lastStep);
   if (!step) { rateFail(key, 5, 30000, 300000); throw new ApiError(401, "That code is not correct, or it was already used. Wait for a fresh code."); }
-  auth.totp.lastStep = step;
-  setAuth(auth);
+  if (!envTotpSecret() && auth.totp) { auth.totp.lastStep = step; setAuth(auth); }
   rateClear(key);
   startSession(req, res);
   res.json({ ok: true, authenticated: true });
