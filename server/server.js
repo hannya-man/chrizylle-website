@@ -676,6 +676,15 @@ app.post("/api/admin/photo", requireAdmin, wrap(async (req, res) => {
   if (!buf.length) throw new ApiError(400, "Photo is empty.");
   if (buf.length > 3 * 1024 * 1024) throw new ApiError(400, "Photo is too large (max 3 MB).");
   const file = crypto.randomBytes(10).toString("hex") + "." + (m[1] === "jpeg" ? "jpg" : m[1]);
+  // Render's disk is wiped on each deploy. Keep uploads in the owner's Google Drive
+  // through the Sheet script so photos stay on the shop.
+  if (sheetMode && SHEET_WEBAPP && SHEET_SECRET) {
+    try {
+      const r = await sheetWrite({ action: "upload", dataUrl, name: file });
+      const url = safeImage(r && r.url);
+      if (url) return res.json({ ok: true, url });
+    } catch (e) { console.error("[photo upload]", e && e.message); }
+  }
   fs.writeFileSync(path.join(UPLOADS, file), buf);
   res.json({ ok: true, url: "/uploads/" + file });
 }));

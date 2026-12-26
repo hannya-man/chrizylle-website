@@ -80,10 +80,28 @@ function doPost(e) {
       return out({ ok: true });
     }
 
+    if (body.action === "upload") {
+      const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(body.dataUrl || ""));
+      if (!m) return out({ ok: false, error: "Bad image data" });
+      const bytes = Utilities.base64Decode(m[2]);
+      const folder = getUploadFolder();
+      const ext = m[1] === "jpeg" ? "jpg" : m[1];
+      const stamp = Utilities.formatDate(new Date(), "GMT+8", "yyyyMMdd-HHmmss");
+      const name = "angel_inlace-" + stamp + "-" + Math.floor(Math.random() * 1000000) + "." + ext;
+      const file = folder.createFile(Utilities.newBlob(bytes, "image/" + m[1], name));
+      try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (err) {}
+      return out({ ok: true, id: file.getId(), url: "https://drive.google.com/thumbnail?id=" + file.getId() + "&sz=w1000" });
+    }
+
     return out({ ok: false, error: "Unknown action" });
   } catch (err) {
     return out({ ok: false, error: String(err && err.message || err) });
   }
+}
+
+function getUploadFolder() {
+  const it = DriveApp.getFoldersByName("angel_inlace uploads");
+  return it.hasNext() ? it.next() : DriveApp.createFolder("angel_inlace uploads");
 }
 
 function ensureHeaders(sh) {

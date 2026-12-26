@@ -875,6 +875,12 @@ function safePhoto(u) {
     return url.href.slice(0, 600);
   } catch (e) { return ""; }
 }
+// Server uploads live on the Studio host. On a static host, point them there.
+function shopPhoto(u) {
+  const s = safePhoto(u);
+  if (/^\/uploads\//.test(s) && !ON_STUDIO_HOST && STUDIO_URL) return safePhoto(STUDIO_URL.replace(/\/+$/, "") + s);
+  return s;
+}
 function normalizeItem(raw) {
   if (!raw || typeof raw !== "object") return null;
   const name = clean(raw.name, 80);
@@ -892,8 +898,8 @@ function normalizeItem(raw) {
     status: clean(raw.status, 12).toLowerCase() === "sold" ? "sold" : "available",
     ownPrice,
     arrival: clean(raw.arrival !== undefined ? raw.arrival : raw.arrives, 40),
-    photo: safePhoto(raw.photo),
-    back: safePhoto(raw.back)
+    photo: shopPhoto(raw.photo),
+    back: shopPhoto(raw.back)
   };
 }
 function keepsOwnPrice(x) { return !!(x && x.ownPrice); }
