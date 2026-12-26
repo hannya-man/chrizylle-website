@@ -429,6 +429,16 @@ dialog.zoom-modal{width:min(560px,calc(100vw - 24px));padding:10px}
 .hero .sub{--d:130ms}
 .hero .hero-act{--d:210ms}
 .hero .hero-photo{--d:290ms}
+/* admin dialog: premium */
+dialog#admin{background:linear-gradient(160deg,var(--paper) 0%,var(--wash) 100%);border:1px solid var(--soft);box-shadow:0 40px 80px -30px rgba(var(--sh-tint),.55)}
+dialog#admin .sheet-head{background:linear-gradient(180deg,var(--paper),transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+dialog#admin .gate-icon{width:64px;height:64px;border-radius:20px}
+dialog#admin .gate-title{font-size:30px}
+dialog#admin .gate-note{max-width:42ch}
+dialog#admin .auth-row{padding:15px 17px;border-radius:20px}
+/* heart: fade in after image loads (no velvet circle flash) */
+.media .heart{opacity:0;transition:opacity .45s var(--ease)}
+.media.img-loaded .heart{opacity:1}
 /* admin studio: premium */
 .gate-icon{background:linear-gradient(135deg,var(--pink-deep),var(--ink));box-shadow:0 18px 40px -16px rgba(var(--sh-tint),.7);border:1px solid rgba(255,255,255,.12)}
 .gate-title{background:linear-gradient(90deg,var(--ink),var(--pink-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -657,7 +667,7 @@ html{scrollbar-width:thin;scrollbar-color:var(--pink-deep) transparent}
 
 <dialog id="admin" class="sheet sheet--wide" aria-labelledby="adminTitle">
   <div class="sheet-head">
-    <h2 class="sheet-title" id="adminTitle">Admin studio</h2>
+    <h2 class="sheet-title" id="adminTitle">Studio</h2>
     <button type="button" class="x" data-close aria-label="Close admin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
   </div>
   <div class="sheet-body">
@@ -1009,8 +1019,9 @@ function buildTile(x, i) {
     img.alt = x.name;
     img.loading = i < 4 ? "eager" : "lazy";
     img.decoding = "async";
-    img.addEventListener("load", () => img.classList.add("loaded"), { once: true });
-    img.addEventListener("error", () => { img.remove(); showPicEmpty(media); }, { once: true });
+    img.addEventListener("load", () => { img.classList.add("loaded"); media.classList.add("img-loaded"); }, { once: true });
+    img.addEventListener("error", () => { img.remove(); showPicEmpty(media); media.classList.add("img-loaded"); }, { once: true });
+    if (img.complete && img.naturalWidth) { img.classList.add("loaded"); media.classList.add("img-loaded"); }
     img.addEventListener("click", () => openZoom(x, showingBack ? "back" : "front"));
     img.src = x.photo;
     if (img.complete && img.naturalWidth) img.classList.add("loaded");
@@ -1028,7 +1039,7 @@ function buildTile(x, i) {
       });
       media.append(f);
     }
-  } else showPicEmpty(media);
+  } else { showPicEmpty(media); media.classList.add("img-loaded"); }
   const h = el("button", "heart");
   h.type = "button";
   h.innerHTML = ICON.heart;
