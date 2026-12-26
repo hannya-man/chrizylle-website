@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>angel_inlace — pre-loved clothes, picked for gyaru</title>
-<meta name="description" content="Thrifted clothes hand-picked for gyaru. One of one. Xmas sale: ₱79 a piece, or ₱59 each at 3 or more. Ships every Wednesday from Ozamiz City, PH.">
+<meta name="description" content="Thrifted clothes hand-picked for gyaru. One of one. Ships every Wednesday from Ozamiz City, PH.">
 <meta name="theme-color" content="#ff7cbd">
 <meta name="color-scheme" content="light">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="angel_inlace">
 <meta property="og:title" content="angel_inlace — pre-loved clothes, picked for gyaru">
-<meta property="og:description" content="Thrifted clothes hand-picked for gyaru. One of one. Xmas sale: ₱79 a piece, or ₱59 each at 3 or more. Ships every Wednesday from Ozamiz City, PH.">
+<meta property="og:description" content="Thrifted clothes hand-picked for gyaru. One of one. Ships every Wednesday from Ozamiz City, PH.">
 <meta property="og:url" content="https://angel-inlace.netlify.app/">
 <meta property="og:image" content="https://angel-inlace.netlify.app/assets/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
 <meta property="og:locale" content="en_PH">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="angel_inlace — pre-loved clothes, picked for gyaru">
-<meta name="twitter:description" content="Thrifted clothes hand-picked for gyaru. One of one. Xmas sale: ₱79 a piece, or ₱59 each at 3 or more. Ships every Wednesday from Ozamiz City, PH.">
+<meta name="twitter:description" content="Thrifted clothes hand-picked for gyaru. One of one. Ships every Wednesday from Ozamiz City, PH.">
 <meta name="twitter:image" content="https://angel-inlace.netlify.app/assets/og.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21C10 19 4 15.5 4 10.6A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 3.6C20 15.5 14 19 12 21Z' fill='%232b0719'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -194,7 +194,7 @@ button{font:inherit;color:inherit;white-space:nowrap}
 .chip[aria-pressed="true"]{background:var(--ink);color:#fff}
 .note{margin:0 0 16px;font:600 14px/1.5 var(--font);color:var(--ink-2)}
 .grid-wrap{position:relative}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 14px;transition:opacity .22s var(--ease),transform .28s var(--spring)}
 @media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:38px 20px}}
 @media(min-width:1000px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:42px 22px}}
 .grid-veil{position:absolute;inset:0;pointer-events:none;border-radius:22px;background:linear-gradient(in oklch 100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.82) 34%, rgba(255,209,231,.95) 50%, rgba(255,255,255,.82) 66%, rgba(255,255,255,0) 100%) 0 0/240% 100%}
@@ -207,6 +207,7 @@ button{font:inherit;color:inherit;white-space:nowrap}
 .flip{position:absolute;right:10px;bottom:10px;z-index:2;height:32px;padding:0 12px;border-radius:999px;border:0;background:rgba(255,255,255,.94);font:700 12px/1 var(--font);color:var(--ink);cursor:pointer;box-shadow:0 2px 8px rgba(var(--sh-tint),.28);transition:transform .25s var(--spring)}
 .flip:hover{transform:translateY(-2px)}
 .sold-tag{position:absolute;top:12px;left:12px;z-index:2;background:var(--ink);color:#fff;font:700 12px/1 var(--font);padding:7px 11px;border-radius:999px;pointer-events:none}
+.sale-tag{position:absolute;top:12px;left:12px;z-index:2;background:var(--pink-deep);color:#fff;font:700 12px/1 var(--font);padding:7px 11px;border-radius:999px;pointer-events:none;letter-spacing:.02em;text-transform:uppercase;box-shadow:0 6px 14px -6px rgba(var(--sh-tint),.45)}
 .tile.sold .media img{filter:grayscale(.35)}
 .tile.sold .price{text-decoration:line-through;color:var(--ink-2)}
 .pic-empty{position:absolute;inset:0;display:grid;place-items:center;background:var(--wash);color:var(--ink-2);font:700 13px var(--font);text-align:center;padding:10px}
@@ -428,6 +429,26 @@ dialog.zoom-modal{width:min(560px,calc(100vw - 24px));padding:10px}
 .hero .sub{--d:130ms}
 .hero .hero-act{--d:210ms}
 .hero .hero-photo{--d:290ms}
+/* admin studio: premium */
+.gate-icon{background:linear-gradient(135deg,var(--pink-deep),var(--ink));box-shadow:0 18px 40px -16px rgba(var(--sh-tint),.7);border:1px solid rgba(255,255,255,.12)}
+.gate-title{background:linear-gradient(90deg,var(--ink),var(--pink-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
+.adm-bar{background:var(--paper);border-radius:18px;padding:12px 14px;box-shadow:0 8px 24px -14px rgba(var(--sh-tint),.35);border:1px solid var(--soft)}
+.adm-item{background:linear-gradient(180deg,var(--wash),var(--paper));border:1px solid var(--soft);box-shadow:0 6px 18px -12px rgba(var(--sh-tint),.3);transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
+.adm-item:hover{transform:translateY(-1px);box-shadow:0 10px 24px -12px rgba(var(--sh-tint),.4)}
+.adm-thumb{box-shadow:0 4px 12px -6px rgba(var(--sh-tint),.4)}
+.secret-box{background:linear-gradient(135deg,var(--ink),#2b0719);box-shadow:0 14px 34px -14px rgba(var(--sh-tint),.6);border:1px solid rgba(255,255,255,.08)}
+.code-box{background:linear-gradient(135deg,var(--ink),#2b0719);box-shadow:0 14px 34px -14px rgba(var(--sh-tint),.6)}
+.auth-row{background:linear-gradient(180deg,var(--wash),var(--paper));border:1px solid var(--soft);box-shadow:0 4px 14px -10px rgba(var(--sh-tint),.25)}
+.auth-row:hover{transform:translateY(-1px);box-shadow:0 8px 20px -10px rgba(var(--sh-tint),.35)}
+.cloud-card{background:linear-gradient(180deg,var(--wash),var(--paper));border:1px solid var(--soft)}
+.switch-field{box-shadow:0 4px 14px -10px rgba(var(--sh-tint),.2)}
+/* scrollbars */
+html{scrollbar-width:thin;scrollbar-color:var(--pink-deep) transparent}
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--pink),var(--pink-deep));border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+*::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--pink-deep),var(--ink));background-clip:padding-box;border:2px solid transparent}
+*::-webkit-scrollbar-corner{background:transparent}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
@@ -460,7 +481,7 @@ dialog.zoom-modal{width:min(560px,calc(100vw - 24px));padding:10px}
 <section class="hero">
   <div class="wrap">
     <h1 class="display reveal">Pre-loved clothes,<br><span class="hl">picked for gyaru.</span></h1>
-    <p class="sub reveal">Thrifted finds, one of one. <b id="saleText"></b></p>
+    <p class="sub reveal">Thrifted finds, one of one.</p>
     <div class="hero-act reveal">
       <a class="pill pill--dark magnet" id="heroCta" href="#shop"><span class="magnet-label">See the pieces<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m0 0l-6-6m6 6l6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
     </div>
@@ -710,7 +731,7 @@ dialog.zoom-modal{width:min(560px,calc(100vw - 24px));padding:10px}
 const SALE_PRICE = "79";   // every item shows this price. Use "" to end the sale.
 const BULK_PRICE = "59";   // price each when the order has BULK_MIN pieces or more. Use "" to hide it.
 const BULK_MIN = 3;
-const SALE_LABEL = "Xmas sale"; // short name for the sale. Use "" to drop it.
+const SALE_LABEL = ""; // short name for the sale. Use "" to drop it.
 const SHEET_ID = "";       // optional: read-only fallback for static hosting (public Google Sheet id)
 const SEED = [{"name":"Leopard ring-front top","category":"Tops","size":"XS-S","details":"","price":"49","status":"available","photo":"assets/seed/01-photo.jpg","back":""},{"name":"Black lace-trim tank","category":"Tops","size":"S-M","details":"","price":"49","status":"available","photo":"assets/seed/02-photo.jpg","back":""},{"name":"Plaid lace cami","category":"Tops","size":"S-M","details":"","price":"49","status":"available","photo":"assets/seed/03-photo.jpg","back":""},{"name":"Leopard lace-bib blouse","category":"Tops","size":"M","details":"","price":"49","status":"available","photo":"assets/seed/04-photo.jpg","back":""},{"name":"Navy dotted tank","category":"Tops","size":"S to semi M","details":"","price":"49","status":"available","photo":"assets/seed/05-photo.jpg","back":""},{"name":"Aqua lace halter","category":"Tops","size":"S-M","details":"","price":"49","status":"sold","photo":"assets/seed/06-photo.jpg","back":""},{"name":"Coral crochet-trim top","category":"Tops","size":"S-M","details":"","price":"49","status":"available","photo":"assets/seed/07-photo.jpg","back":""},{"name":"Black ribbon-tie top","category":"Tops","size":"S-M","details":"","price":"49","status":"available","photo":"assets/seed/08-photo.jpg","back":""},{"name":"Dark green babydoll top","category":"Tops","size":"M-L","details":"","price":"49","status":"available","photo":"assets/seed/09-photo.jpg","back":""},{"name":"Red graphic halter","category":"Tops","size":"S-M","details":"","price":"49","status":"sold","photo":"assets/seed/10-photo.jpg","back":""},{"name":"Polka dot half-zip","category":"Jackets","size":"M-L","details":"","price":"49","status":"available","photo":"assets/seed/11-photo.jpg","back":""},{"name":"Floral mesh top (outer layer only)","category":"Tops","size":"M","details":"","price":"49","status":"available","photo":"assets/seed/12-photo.jpg","back":""},{"name":"Paisley bell-sleeve top","category":"Tops","size":"S-M","details":"","price":"49","status":"available","photo":"assets/seed/13-photo.jpg","back":""},{"name":"Cream ruffle vest","category":"Jackets","size":"M","details":"","price":"49","status":"sold","photo":"assets/seed/14-photo.jpg","back":""},{"name":"Cream crochet shrug","category":"Jackets","size":"M","details":"","price":"49","status":"sold","photo":"assets/seed/15-photo.jpg","back":""},{"name":"Black and white floral top","category":"Tops","size":"M","details":"","price":"49","status":"available","photo":"assets/seed/16-photo.jpg","back":""},{"name":"Orange leopard bra top","category":"Bra tops","size":"","details":"","price":"49","status":"available","photo":"assets/seed/17-photo.jpg","back":""},{"name":"Pink leopard halter top","category":"Bra tops","size":"","details":"","price":"49","status":"sold","photo":"assets/seed/18-photo.jpg","back":""},{"name":"Black polka dot halter","category":"Bra tops","size":"","details":"","price":"49","status":"available","photo":"assets/seed/19-photo.jpg","back":""},{"name":"Cream dotted bra top","category":"Bra tops","size":"","details":"","price":"49","status":"available","photo":"assets/seed/20-photo.jpg","back":""},{"name":"Plum hooded dress","category":"Dresses","size":"","details":"","price":"49","status":"available","photo":"assets/seed/21-photo.jpg","back":""},{"name":"Wine off-shoulder dress","category":"Dresses","size":"","details":"","price":"49","status":"available","photo":"assets/seed/22-photo.jpg","back":""},{"name":"Pink skull tank dress","category":"Dresses","size":"","details":"","price":"49","status":"available","photo":"assets/seed/23-photo.jpg","back":""},{"name":"Black lace slip dress","category":"Dresses","size":"","details":"","price":"49","status":"available","photo":"assets/seed/24-photo.jpg","back":""},{"name":"Leopard lace-trim dress","category":"Dresses","size":"","details":"","price":"49","status":"available","photo":"assets/seed/25-photo.jpg","back":""},{"name":"Navy tiered ruffle dress","category":"Dresses","size":"","details":"","price":"49","status":"sold","photo":"assets/seed/26-photo.jpg","back":""},{"name":"Navy sailor-collar dress","category":"Dresses","size":"","details":"","price":"49","status":"sold","photo":"assets/seed/27-photo.jpg","back":""},{"name":"Olive button-front dress","category":"Dresses","size":"","details":"","price":"49","status":"sold","photo":"assets/seed/28-photo.jpg","back":""},{"name":"Teal open-back script tank","category":"Tops","size":"M","details":"","price":"49","status":"available","photo":"assets/seed/29-photo.jpg","back":"assets/seed/29-back.jpg"},{"name":"Pink embroidered halter","category":"Tops","size":"M-L","details":"","price":"49","status":"available","photo":"assets/seed/30-photo.jpg","back":""},{"name":"Tie-dye halter top","category":"Tops","size":"L-XL","details":"","price":"49","status":"available","photo":"assets/seed/31-photo.jpg","back":""},{"name":"Navy script halter","category":"Tops","size":"L-XL","details":"","price":"49","status":"sold","photo":"assets/seed/32-photo.jpg","back":""},{"name":"Polka dot long skirt","category":"Skirts","size":"S-M","details":"Waist 26-27in, stretches to 29in. Length 32.5in","price":"49","status":"available","photo":"assets/seed/33-photo.jpg","back":""},{"name":"Dark wash flare jeans","category":"Pants","size":"Waist 30in","details":"Length 39in, hem 10.7in","price":"49","status":"available","photo":"assets/seed/34-photo.jpg","back":"assets/seed/34-back.jpg"},{"name":"Juicy Couture sleepwear shorts","category":"Shorts","size":"S-M, stretchable","details":"Authentic","price":"349","status":"available","ownPrice":true,"photo":"","back":""},{"name":"White polka-dot maxi skirt","category":"Skirts","size":"S-M","details":"Waist 26-27 in (stretches to 29), length 32.5 in. Gartered waist.","price":"79","status":"available","photo":"assets/seed/35-photo.jpg","back":""},{"name":"Blue flare jeans","category":"Pants","size":"Waist 30","details":"Waist 30 in, length 39 in, hem 10.7 in. Raw hem.","price":"79","status":"available","photo":"assets/seed/36-photo.jpg","back":"assets/seed/36-back.jpg"},{"name":"Denim maxi skirt, frayed hem","category":"Skirts","size":"S-M","details":"Waist 25-26 in, length 36 in. Raw frayed hem.","price":"79","status":"available","photo":"assets/seed/37-photo.jpg","back":""},{"name":"Black flare jeans","category":"Pants","size":"Waist 27-28","details":"Waist 27-28 in, length 41 in, hem 11 in. Triple-button waist.","price":"79","status":"available","photo":"assets/seed/38-photo.jpg","back":"assets/seed/38-back.jpg"},{"name":"Dark wash flare jeans","category":"Pants","size":"Waist 31-32","details":"Waist 31-32 in, length 38 in, hem 9.5 in. Faded wash.","price":"79","status":"available","photo":"assets/seed/39-photo.jpg","back":"assets/seed/39-back.jpg"}]; // sample catalog, shown when the server has no items yet, shown when the server has no items yet
 
@@ -831,6 +852,7 @@ let note = "";
 let drawnCats = "";
 let tab = "Shop";
 let kind = "All";
+let prevKind = null;
 let query = "";
 let source = "server";
 let firstLoad = true;
@@ -1016,6 +1038,7 @@ function buildTile(x, i) {
   h.addEventListener("click", () => toggleLike(x, h));
   media.append(h);
   if (sold) media.append(el("span", "sold-tag", "Sold"));
+  else if (!keepsOwnPrice(x) && String(SALE_PRICE || "").trim()) media.append(el("span", "sale-tag", "Sale"));
   card.append(media);
   const body = el("div", "tile-body");
   body.append(el("h3", "", x.name));
@@ -1072,6 +1095,7 @@ function runHandoff() {
 }
 function draw(first) {
   const all = baseItems;
+  const catChanged = prevKind !== null && prevKind !== kind && !loading;
   $$("#tabs .seg-btn").forEach(b => {
     const on = b.dataset.tab === tab;
     b.setAttribute("aria-selected", on ? "true" : "false");
@@ -1109,8 +1133,23 @@ function draw(first) {
     grid.replaceChildren(...Array.from({ length: 8 }, () => el("div", "skel")));
   } else {
     grid.classList.remove("is-loading");
-    grid.replaceChildren(...list.map((x, i) => buildTile(x, i)));
-    if (animateIn) runHandoff();
+    if (catChanged && !reduceMotion.matches) {
+      grid.style.opacity = "0";
+      grid.style.transform = "translateY(10px)";
+      requestAnimationFrame(() => {
+        grid.replaceChildren(...list.map((x, i) => buildTile(x, i)));
+        requestAnimationFrame(() => {
+          grid.style.opacity = "1";
+          grid.style.transform = "none";
+        });
+        [...grid.children].forEach((t, i) => {
+          try { t.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:420,delay:i*30,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"}); } catch(e){}
+        });
+      });
+    } else {
+      grid.replaceChildren(...list.map((x, i) => buildTile(x, i)));
+      if (animateIn) runHandoff();
+    }
   }
   const empty = $("#empty");
   empty.replaceChildren();
@@ -1130,6 +1169,7 @@ function draw(first) {
   }
   renderHeroPhoto(all);
   fillCatDatalist(all);
+  prevKind = kind;
   requestAnimationFrame(() => { moveTabPill(false); });
 }
 
