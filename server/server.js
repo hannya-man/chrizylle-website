@@ -138,15 +138,17 @@ function rateBlocked(key) {
   if (!r) return 0;
   const now = Date.now();
   if (r.until > now) return Math.ceil((r.until - now) / 1000);
-  if (now - r.start > windowMs) { rate.delete(key); return 0; }
+  const win = r.windowMs || 600000;
+  if (now - r.start > win) { rate.delete(key); return 0; }
   return 0;
 }
 function rateFail(key, maxFails, lockMs, windowMs) {
   const now = Date.now();
   let r = rate.get(key);
-  if (!r || now - r.start > windowMs) r = { fails: 0, until: 0, start: now };
+  if (!r || now - r.start > windowMs) r = { fails: 0, until: 0, start: now, windowMs: windowMs };
   r.fails++;
-  if (r.fails >= maxFails) { r.until = now + lockMs; r.fails = 0; r.start = now; }
+  if (r.fails >= maxFails) { r.until = now + lockMs; r.fails = 0; r.start = now; r.windowMs = windowMs; }
+  r.windowMs = windowMs;
   rate.set(key, r);
 }
 function rateClear(key) { rate.delete(key); }
