@@ -4,7 +4,7 @@
 set -e
 
 APP_DIR=/opt/angel-inlace
-REPO=https://github.com/hannya-man/angel_inlace.git
+REPO=https://github.com/spwnflwr/angel_inlace.git
 
 # 1) System packages
 apt-get update
