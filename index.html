@@ -588,6 +588,21 @@ html.studio-mode .adm-export h3,html.studio-mode .adm-sec summary{font:700 15px/
 html.studio-mode .adm-export,html.studio-mode .adm-sec{margin-top:22px;padding-top:20px;border-top:1px solid var(--soft)}
 html.studio-mode #admFormWrap{background:var(--paper);border:1px solid var(--soft);border-radius:22px;padding:clamp(18px,3vw,28px)}
 html.studio-mode #admFormTitle{display:none}
+/* form sections */
+html.studio-mode .form-section{margin:0 0 18px}
+html.studio-mode .form-section:last-of-type{margin-bottom:10px}
+html.studio-mode .form-section-title{font:700 11.5px/1 var(--font);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--soft)}
+html.studio-mode .photo-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:640px){html.studio-mode .photo-row{grid-template-columns:1fr}}
+html.studio-mode .photo-preview{min-height:190px;border-radius:16px;background:var(--wash);border:1px dashed var(--soft-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;overflow:hidden}
+html.studio-mode .photo-preview img{width:100%;height:100%;max-height:200px;object-fit:cover;border-radius:12px}
+html.studio-mode .photo-preview-text{font:600 12.5px/1.4 var(--font);color:var(--ink-2);text-align:center;padding:0 6px}
+html.studio-mode .photo-inputs{display:grid;gap:12px;min-width:0}
+html.studio-mode .file-btns{display:flex;gap:8px;flex-wrap:wrap}
+html.studio-mode .file-btn{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 14px;border-radius:12px;background:var(--wash);color:var(--ink);font:700 13px/1 var(--font);cursor:pointer;border:1px solid var(--soft);transition:background-color .2s}
+html.studio-mode .file-btn:hover{background:var(--soft)}
+html.studio-mode .file-btn input{display:none}
+html.studio-mode .adm-bar-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 @media(max-width:760px){
   html.studio-mode dialog#admin[open]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
   .st-side{flex-direction:row;align-items:center;gap:6px;padding:10px 12px;border-right:0;border-bottom:1px solid var(--soft);overflow-x:auto}
@@ -876,7 +891,10 @@ html{scrollbar-width:thin;scrollbar-color:var(--pink-deep) transparent}
         <h2 class="st-title" id="admViewTitle">Catalog</h2>
         <p class="st-sub" id="admCount"></p>
       </div>
-      <button type="button" class="mini" id="admLock">Sign out</button>
+      <div class="adm-bar-actions">
+        <button type="button" class="mini" id="admNewPiece">+ New piece</button>
+        <button type="button" class="mini" id="admLock">Sign out</button>
+      </div>
     </header>
     <div class="st-body">
       <div id="admGate"></div>
@@ -899,32 +917,54 @@ html{scrollbar-width:thin;scrollbar-color:var(--pink-deep) transparent}
           <p class="adm-fine">Passkeys and authenticator codes are checked by the server, not by this browser. To reset access, delete server/data/auth.json and set up again.</p>
         </details>
       </div>
-      <div id="admFormWrap" hidden>
+<div id="admFormWrap" hidden>
         <form id="itemForm" novalidate>
           <p id="admFormTitle">Add new item</p>
-          <div class="grid2">
-            <label class="field"><span>Name *</span><input id="fName" maxlength="80" autocomplete="off" required></label>
-            <label class="field"><span>Category</span><input id="fCat" list="catList" maxlength="30" autocomplete="off"><datalist id="catList"></datalist></label>
-            <label class="field"><span>Size</span><input id="fSize" maxlength="40" autocomplete="off" placeholder="e.g. S-M"></label>
-            <label class="field"><span>Price (₱)</span><input id="fPrice" type="number" inputmode="decimal" min="0" step="1" max="9999999" placeholder="49"></label>
-            <label class="field"><span>Photo link (https or Drive)</span><input id="fPhotoUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://..."></label>
-            <div class="field"><span>Photo upload</span><label class="sr-only" for="fPhotoFile">Upload photo</label><input id="fPhotoFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><label class="sr-only" for="fBackFile">Upload back photo</label><input id="fBackFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" style="margin-top:8px"></div>
-          </div>
-          <label class="field"><span>Details</span><textarea id="fDetails" rows="2" maxlength="240" placeholder="Waist, length, flaws..."></textarea></label>
-          <label class="field"><span>Arrives by</span><input id="fArrival" maxlength="40" autocomplete="off" placeholder="e.g. Dec 30"></label>
-          <div class="switch-field">
-            <span>Sold out<small>Marks it Sold on the shop; photo turns black and white</small></span>
-            <span id="fSoldWrap"></span>
-          </div>
-          <div class="switch-field">
-            <span>Keep its own price during the sale<small>Shows this piece's price instead of the sale price</small></span>
-            <span id="fOwnPriceWrap"></span>
-          </div>
-          <p class="file-hint">Uploads are resized to 900px and saved by the server (server/data/uploads).</p>
-          <div class="form-preview" id="fPreview"></div>
+          <section class="form-section">
+            <h3 class="form-section-title">Basics</h3>
+            <div class="grid2">
+              <label class="field"><span>Name *</span><input id="fName" maxlength="80" autocomplete="off" required placeholder="e.g. Leopard ring-front top"></label>
+              <label class="field"><span>Category</span><input id="fCat" list="catList" maxlength="30" autocomplete="off" placeholder="e.g. Tops"><datalist id="catList"></datalist></label>
+              <label class="field"><span>Size</span><input id="fSize" maxlength="40" autocomplete="off" placeholder="e.g. S-M"></label>
+              <label class="field"><span>Price (₱)</span><input id="fPrice" type="number" inputmode="decimal" min="0" step="1" max="9999999" placeholder="49"></label>
+            </div>
+          </section>
+          <section class="form-section">
+            <h3 class="form-section-title">Photo</h3>
+            <div class="photo-row">
+              <div class="photo-preview" id="fPreview"></div>
+              <div class="photo-inputs">
+                <label class="field"><span>Photo link (https or Drive)</span><input id="fPhotoUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://..."></label>
+                <div class="field"><span>Photo upload</span>
+                  <div class="file-btns">
+                    <label class="file-btn">Choose photo<input id="fPhotoFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></label>
+                    <label class="file-btn file-btn--ghost">Back photo<input id="fBackFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></label>
+                  </div>
+                  <p class="file-hint">Uploads are resized to 900px and saved by the server (server/data/uploads).</p>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section class="form-section">
+            <h3 class="form-section-title">Details</h3>
+            <label class="field"><span>Details</span><textarea id="fDetails" rows="2" maxlength="240" placeholder="Waist, length, flaws..."></textarea></label>
+            <label class="field"><span>Arrives by</span><input id="fArrival" maxlength="40" autocomplete="off" placeholder="e.g. Dec 30"></label>
+          </section>
+          <section class="form-section">
+            <h3 class="form-section-title">Status</h3>
+            <div class="switch-field">
+              <span>Sold out<small>Marks it Sold on the shop; photo turns black and white</small></span>
+              <span id="fSoldWrap"></span>
+            </div>
+            <div class="switch-field">
+              <span>Keep its own price during the sale<small>Shows this piece's price instead of the sale price</small></span>
+              <span id="fOwnPriceWrap"></span>
+            </div>
+          </section>
           <p class="form-msg" id="fMsg" role="status"></p>
           <div class="form-actions">
             <button type="submit" class="pill pill--dark pill--sm prog" id="fSubmit"><i class="btn-bar" aria-hidden="true"></i><span class="btn-label" id="fSubmitLabel">Add item</span></button>
+            <button type="button" class="pill pill--light pill--sm" id="fSaveAdd">Save and add another</button>
             <button type="button" class="pill pill--light pill--sm" id="fCancel">Cancel</button>
           </div>
         </form>
@@ -1656,7 +1696,7 @@ const adm = $("#admin");
 let status = null;
 let pendingInvite = "";
 let gateTimerId = 0, gateLockedUntil = 0;
-let saveBusy = false, editingId = null, photoData = "", backData = "", formSold = false, formOwnPrice = false;
+let saveBusy = false, editingId = null, photoData = "", backData = "", formSold = false, formOwnPrice = false, saveAndAddAnother = false;
 function addNoIndex() {
   if (document.querySelector('meta[name="robots"]')) return;
   const m = document.createElement("meta");
@@ -2236,6 +2276,8 @@ function showAdminTab(t) {
   if (vt) vt.textContent = t === "list" ? "Catalog" : (editingId ? "Edit piece" : "New piece");
   const cnt = $("#admCount");
   if (cnt) cnt.hidden = t !== "list";
+  const np = $("#admNewPiece");
+  if (np) np.hidden = t !== "list";
 }
 function renderAdminList() {
   const wrap = $("#admItems");
@@ -2247,7 +2289,7 @@ function renderAdminList() {
   const q = ($("#admSearch") && $("#admSearch").value || "").trim().toLowerCase();
   const all = baseItems.filter(x => !q || (x.name + " " + (x.category||"") + " " + (x.size||"")).toLowerCase().includes(q));
   wrap.replaceChildren();
-  if (!baseItems.length) { wrap.append(el("p", "admin-empty", "No items yet. Tap “+ Add item” to add your first piece.")); return; }
+  if (!baseItems.length) { wrap.append(el("p", "admin-empty", "No pieces yet. Tap “+ New piece” to add your first one.")); return; }
   if (!all.length) { wrap.append(el("p", "admin-empty", "No items match your search.")); return; }
   for (const x of all) {
     const row = el("div", "adm-item");
@@ -2326,10 +2368,10 @@ function resetForm() {
   setFormMsg("");
 }
 function renderSoldSwitch() {
-  $("#fSoldWrap").replaceChildren(makeSwitch(formSold, "Sold out", v => { formSold = v; }));
+  $("#fSoldWrap").replaceChildren(makeSwitch(formSold, "Sold out", v => { formSold = v; renderFormPreview(); }));
 }
 function renderOwnPriceSwitch() {
-  $("#fOwnPriceWrap").replaceChildren(makeSwitch(formOwnPrice, "Keep own price", v => { formOwnPrice = v; }));
+  $("#fOwnPriceWrap").replaceChildren(makeSwitch(formOwnPrice, "Keep own price", v => { formOwnPrice = v; renderFormPreview(); }));
 }
 function renderFormPreview() {
   const box = $("#fPreview");
@@ -2337,8 +2379,10 @@ function renderFormPreview() {
   const url = photoData || safePhoto($("#fPhotoUrl").value.trim());
   if (url) { const im = el("img"); im.src = url; im.alt = "Photo preview"; box.append(im); }
   const name = clean($("#fName").value, 80) || "New piece";
-  const meta = [clean($("#fCat").value, 30), clean($("#fSize").value, 40), "₱" + (clean($("#fPrice").value, 12) || (formOwnPrice ? "" : String(SALE_PRICE || "")))].filter(Boolean).join(" · ");
-  box.append(el("span", "", name + " — " + meta + (url ? "" : " · no photo yet")));
+  const priceIn = clean($("#fPrice").value, 12);
+  const price = formOwnPrice ? (priceIn || "") : (String(SALE_PRICE || "") || priceIn || "");
+  const meta = [clean($("#fCat").value, 30), clean($("#fSize").value, 40), price ? "₱" + price : ""].filter(Boolean).join(" · ");
+  box.append(el("div", "photo-preview-text", name + (meta ? " — " + meta : "") + (url ? "" : " · no photo yet")));
 }
 function openItemForm(item) {
   editingId = item ? item.id : null;
@@ -2449,13 +2493,27 @@ async function saveItem(ev) {
       else await api("/api/admin/items", { method: "POST", body: payload });
     }, 480);
     const wasEdit = !!editingId;
+    const doAddAnother = saveAndAddAnother;
+    saveAndAddAnother = false;
     editingId = null; photoData = ""; backData = "";
     resetForm();
     await loadItems(true);
     renderAdminList();
     renderServerCard();
-    showAdminTab("list");
-    toast(wasEdit ? "Item updated ♡" : "Item added ♡");
+    if (doAddAnother) {
+      formSold = false; formOwnPrice = false;
+      renderSoldSwitch(); renderOwnPriceSwitch();
+      $("#admFormTitle").textContent = "Add new item";
+      $("#fSubmitLabel").textContent = "Add item";
+      renderFormPreview();
+      showAdminTab("form");
+      const sm = adm.querySelector(".st-main"); if (sm) sm.scrollTop = 0;
+      $("#fName").focus({ preventScroll: true });
+      toast(wasEdit ? "Item updated ♡" : "Item added ♡");
+    } else {
+      showAdminTab("list");
+      toast(wasEdit ? "Item updated ♡" : "Item added ♡");
+    }
   } catch (e) {
     adminErr(e, setFormMsg);
   } finally {
@@ -2854,6 +2912,8 @@ $("#admExportSheet").addEventListener("click", async () => {
 $("#admBackup").addEventListener("click", downloadBackup);
 $("#itemForm").addEventListener("submit", saveItem);
 $("#fCancel").addEventListener("click", cancelItemForm);
+$("#fSaveAdd").addEventListener("click", () => { saveAndAddAnother = true; $("#itemForm").requestSubmit(); });
+$("#admNewPiece").addEventListener("click", () => openItemForm(null));
 $("#fPhotoFile").addEventListener("change", e => onFileChange(e.target, "photo"));
 $("#fBackFile").addEventListener("change", e => onFileChange(e.target, "back"));
 ["#fPhotoUrl", "#fName", "#fCat", "#fSize", "#fPrice"].forEach(sel => $(sel).addEventListener("input", renderFormPreview));
