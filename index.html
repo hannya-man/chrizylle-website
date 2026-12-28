@@ -315,10 +315,12 @@ button{font:inherit;color:inherit;white-space:nowrap}
 .admin-link svg{width:14px;height:14px}
 
 /* floating DM bubble (draggable, tilts with speed) */
-.bubble{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:55;height:54px;padding:0 20px 0 16px;border-radius:999px;border:0;background:var(--ink);color:#fff;font:700 15px/1 var(--font);display:inline-flex;align-items:center;gap:8px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 18px 34px -14px rgba(43,7,25,.75);will-change:transform;transform-origin:50% 100%}
+.bubble{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:55;height:54px;padding:0 20px 0 16px;border-radius:999px;border:0;background:var(--ink);color:#fff;font:700 15px/1 var(--font);display:inline-flex;align-items:center;gap:8px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 18px 34px -14px rgba(43,7,25,.75);will-change:transform;transform-origin:50% 100%;transition:opacity .2s var(--ease)}
 .bubble svg{width:19px;height:19px;flex:none}
 .bubble.dragging{cursor:grabbing;box-shadow:0 26px 44px -16px rgba(43,7,25,.85)}
 .bubble:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
+.bubble.away{opacity:0;pointer-events:none}
+.bubble.away:focus-visible{opacity:1}
 
 /* dialogs */
 dialog.sheet{width:min(500px,calc(100vw - 24px));max-height:min(90svh,900px);border:0;border-radius:26px;padding:0;background:var(--paper);color:var(--ink);box-shadow:var(--shadow-lg);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
@@ -345,7 +347,7 @@ dialog[open]::backdrop{background:rgba(43,7,25,.5);backdrop-filter:blur(6px);-we
 .order-item b{display:block;font-weight:800;color:var(--ink);font-size:15px}
 .order-hint{margin:2px 0 14px}
 .order-hint small{display:block;font:600 13px/1.5 var(--font);color:var(--ink-2)}
-.order-actions{display:grid;gap:8px}
+.order-actions{display:grid;gap:8px;position:sticky;bottom:-1px;z-index:5;background:var(--paper);padding:10px 0 4px;margin:0 -2px}
 .order-actions .pill{width:100%}
 /* reserve dialog — 4-step progress rail */
 .flow{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;margin:4px 0 12px;padding:0;list-style:none}
@@ -355,6 +357,8 @@ dialog[open]::backdrop{background:rgba(43,7,25,.5);backdrop-filter:blur(6px);-we
 .flow-step.on .flow-dot{background:var(--ink);color:#fff;box-shadow:0 0 0 3px var(--paper),0 0 0 6px rgba(255,45,149,.26),0 12px 22px -10px rgba(var(--sh-tint),.85)}
 .flow-name{font:700 12px/1.1 var(--font);letter-spacing:-.01em;color:var(--ink-2);white-space:nowrap}
 .flow-step.on .flow-name{color:var(--ink);font-weight:800}
+.flow-step.done .flow-dot{background:var(--ink);color:#fff;box-shadow:0 0 0 3px var(--paper),inset 0 0 0 2px var(--ink)}
+.flow-step.done .flow-name{color:var(--ink)}
 dialog[open] .flow-step{animation:flowIn .5s var(--ease-out) both}
 dialog[open] .flow-step:nth-child(2){animation-delay:.06s}
 dialog[open] .flow-step:nth-child(3){animation-delay:.12s}
@@ -364,7 +368,7 @@ dialog[open] .flow-step:nth-child(4){animation-delay:.18s}
 .order-eta{display:flex;align-items:flex-start;gap:9px;margin:0 0 14px;padding:11px 13px;border-radius:14px;background:var(--wash);font:600 13px/1.45 var(--font);color:var(--ink-2)}
 .order-eta::before{content:"";flex:none;width:8px;height:8px;margin-top:5px;border-radius:50%;background:var(--pink)}
 .order-close{margin:14px 0 0;text-align:center}
-#msg{min-height:110px;font-size:13.5px;font-variant-numeric:slashed-zero}
+#msg{min-height:92px;font-size:13.5px;font-variant-numeric:slashed-zero}
 dialog.zoom-modal{width:min(560px,calc(100vw - 24px));padding:10px}
 .zoom-stage{position:relative;background:var(--wash);border-radius:20px;overflow:hidden;min-height:100px}
 .zoom-stage img{width:100%;max-height:64svh;object-fit:contain}
@@ -377,6 +381,10 @@ dialog.zoom-modal{width:min(560px,calc(100vw - 24px));padding:10px}
 .zoom-btns{display:flex;gap:8px;flex:none;align-items:center}
 .zoom-btns .heart{position:static;top:auto;right:auto;flex:none}
 .zoom-btns .x{margin-right:-2px}
+.zoom-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px 2px}
+.zoom-price{font:800 19px/1.2 var(--font);letter-spacing:-.03em;margin:0}
+.zoom-foot .pill{flex:none}
+.zoom-foot .pill[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
 
 /* admin */
 .gate-icon{width:56px;height:56px;border-radius:18px;background:var(--ink);color:#fff;display:grid;place-items:center;margin:0 auto 14px}
@@ -755,6 +763,10 @@ html{scrollbar-width:thin;scrollbar-color:var(--pink-deep) transparent}
       <button type="button" class="x" data-close aria-label="Close photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
     </div>
   </div>
+  <div class="zoom-foot">
+    <p class="zoom-price" id="zoomPrice"></p>
+    <button type="button" class="pill pill--dark pill--sm" id="zoomBuy">Reserve</button>
+  </div>
   <p class="zoom-details" id="zoomDetails" hidden></p>
   <p class="zoom-eta" id="zoomEta" hidden></p>
 </dialog>
@@ -841,7 +853,7 @@ const SALE_LABEL = ""; // short name for the sale. Use "" to drop it.
 const SHEET_ID = "1lz7fg8VA1sMc15XxbbaLulAtKiOkyR6EtF1sI2JsBj0"; // read-only fallback for static hosting (public Google Sheet id)
 const STUDIO_URL = "https://chrizylle-website.onrender.com"; // Studio (admin) server. On static hosts, the lock opens Studio here.
 const ON_STUDIO_HOST = /(^|\.)onrender\.com$/i.test(location.hostname) || location.hostname === "localhost" || location.hostname === "127.0.0.1";
-const SEED = [{"name":"Leopard ring-front top","category":"Tops","size":"XS-S","details":"","price":"49","status":"available","photo":"assets/seed/01-photo.jpg","back":""},{"name":"Black lace-trim tank","category":"Tops","size":"S-M","details":"","price":"49","status":"available","photo":"assets/seed/02-photo.jpg","back":""},{"name":"Plaid lace cami","category":"Tops","size":"S-M","details":"","price":"49","status":"available","photo":"assets/seed/03-photo.jpg","back":""},{"name":"Leopard lace-bib blouse","category":"Tops","size":"M","details":"","price":"49","status":"available","photo":"assets/seed/04-photo.jpg","back":""},{"name":"Navy dotted tank","category":"Tops","size":"S to semi M","details":"","price":"49","status":"available","photo":"assets/seed/05-photo.jpg","back":""},{"name":"Aqua lace halter","category":"Tops","size":"S-M","details":"","price":"49","status":"sold","photo":"assets/seed/06-photo.jpg","back":""},{"name":"Coral crochet-trim top","category":"Tops","size":"S-M","details":"","price":"49","status":"available","photo":"assets/seed/07-photo.jpg","back":""},{"name":"Black ribbon-tie top","category":"Tops","size":"S-M","details":"","price":"49","status":"available","photo":"assets/seed/08-photo.jpg","back":""},{"name":"Dark green babydoll top","category":"Tops","size":"M-L","details":"","price":"49","status":"available","photo":"assets/seed/09-photo.jpg","back":""},{"name":"Red graphic halter","category":"Tops","size":"S-M","details":"","price":"49","status":"sold","photo":"assets/seed/10-photo.jpg","back":""},{"name":"Polka dot half-zip","category":"Jackets","size":"M-L","details":"","price":"49","status":"available","photo":"assets/seed/11-photo.jpg","back":""},{"name":"Floral mesh top (outer layer only)","category":"Tops","size":"M","details":"","price":"49","status":"available","photo":"assets/seed/12-photo.jpg","back":""},{"name":"Paisley bell-sleeve top","category":"Tops","size":"S-M","details":"","price":"49","status":"available","photo":"assets/seed/13-photo.jpg","back":""},{"name":"Cream ruffle vest","category":"Jackets","size":"M","details":"","price":"49","status":"sold","photo":"assets/seed/14-photo.jpg","back":""},{"name":"Cream crochet shrug","category":"Jackets","size":"M","details":"","price":"49","status":"sold","photo":"assets/seed/15-photo.jpg","back":""},{"name":"Black and white floral top","category":"Tops","size":"M","details":"","price":"49","status":"available","photo":"assets/seed/16-photo.jpg","back":""},{"name":"Orange leopard bra top","category":"Bra tops","size":"","details":"","price":"49","status":"available","photo":"assets/seed/17-photo.jpg","back":""},{"name":"Pink leopard halter top","category":"Bra tops","size":"","details":"","price":"49","status":"sold","photo":"assets/seed/18-photo.jpg","back":""},{"name":"Black polka dot halter","category":"Bra tops","size":"","details":"","price":"49","status":"available","photo":"assets/seed/19-photo.jpg","back":""},{"name":"Cream dotted bra top","category":"Bra tops","size":"","details":"","price":"49","status":"available","photo":"assets/seed/20-photo.jpg","back":""},{"name":"Plum hooded dress","category":"Dresses","size":"","details":"","price":"49","status":"available","photo":"assets/seed/21-photo.jpg","back":""},{"name":"Wine off-shoulder dress","category":"Dresses","size":"","details":"","price":"49","status":"available","photo":"assets/seed/22-photo.jpg","back":""},{"name":"Pink skull tank dress","category":"Dresses","size":"","details":"","price":"49","status":"available","photo":"assets/seed/23-photo.jpg","back":""},{"name":"Black lace slip dress","category":"Dresses","size":"","details":"","price":"49","status":"available","photo":"assets/seed/24-photo.jpg","back":""},{"name":"Leopard lace-trim dress","category":"Dresses","size":"","details":"","price":"49","status":"available","photo":"assets/seed/25-photo.jpg","back":""},{"name":"Navy tiered ruffle dress","category":"Dresses","size":"","details":"","price":"49","status":"sold","photo":"assets/seed/26-photo.jpg","back":""},{"name":"Navy sailor-collar dress","category":"Dresses","size":"","details":"","price":"49","status":"sold","photo":"assets/seed/27-photo.jpg","back":""},{"name":"Olive button-front dress","category":"Dresses","size":"","details":"","price":"49","status":"sold","photo":"assets/seed/28-photo.jpg","back":""},{"name":"Teal open-back script tank","category":"Tops","size":"M","details":"","price":"49","status":"available","photo":"assets/seed/29-photo.jpg","back":"assets/seed/29-back.jpg"},{"name":"Pink embroidered halter","category":"Tops","size":"M-L","details":"","price":"49","status":"available","photo":"assets/seed/30-photo.jpg","back":""},{"name":"Tie-dye halter top","category":"Tops","size":"L-XL","details":"","price":"49","status":"available","photo":"assets/seed/31-photo.jpg","back":""},{"name":"Navy script halter","category":"Tops","size":"L-XL","details":"","price":"49","status":"sold","photo":"assets/seed/32-photo.jpg","back":""},{"name":"Polka dot long skirt","category":"Skirts","size":"S-M","details":"Waist 26-27in, stretches to 29in. Length 32.5in","price":"49","status":"available","photo":"assets/seed/33-photo.jpg","back":""},{"name":"Dark wash flare jeans","category":"Pants","size":"Waist 30in","details":"Length 39in, hem 10.7in","price":"49","status":"available","photo":"assets/seed/34-photo.jpg","back":"assets/seed/34-back.jpg"},{"name":"Juicy Couture sleepwear shorts","category":"Shorts","size":"S-M, stretchable","details":"Authentic","price":"349","status":"available","ownPrice":true,"photo":"","back":""},{"name":"White polka-dot maxi skirt","category":"Skirts","size":"S-M","details":"Waist 26-27 in (stretches to 29), length 32.5 in. Gartered waist.","price":"79","status":"available","photo":"assets/seed/35-photo.jpg","back":""},{"name":"Blue flare jeans","category":"Pants","size":"Waist 30","details":"Waist 30 in, length 39 in, hem 10.7 in. Raw hem.","price":"79","status":"available","photo":"assets/seed/36-photo.jpg","back":"assets/seed/36-back.jpg"},{"name":"Denim maxi skirt, frayed hem","category":"Skirts","size":"S-M","details":"Waist 25-26 in, length 36 in. Raw frayed hem.","price":"79","status":"available","photo":"assets/seed/37-photo.jpg","back":""},{"name":"Black flare jeans","category":"Pants","size":"Waist 27-28","details":"Waist 27-28 in, length 41 in, hem 11 in. Triple-button waist.","price":"79","status":"available","photo":"assets/seed/38-photo.jpg","back":"assets/seed/38-back.jpg"},{"name":"Dark wash flare jeans","category":"Pants","size":"Waist 31-32","details":"Waist 31-32 in, length 38 in, hem 9.5 in. Faded wash.","price":"79","status":"available","photo":"assets/seed/39-photo.jpg","back":"assets/seed/39-back.jpg"}]; // sample catalog, shown when the server has no items yet, shown when the server has no items yet
+const SEED = [{"name":"Leopard ring-front top","category":"Tops","size":"XS-S","details":"","price":"49","status":"available","photo":"assets/seed/01-photo.jpg","back":"","id":"seed-01"},{"name":"Black lace-trim tank","category":"Tops","size":"S-M","details":"","price":"49","status":"available","photo":"assets/seed/02-photo.jpg","back":"","id":"seed-02"},{"name":"Plaid lace cami","category":"Tops","size":"S-M","details":"","price":"49","status":"available","photo":"assets/seed/03-photo.jpg","back":"","id":"seed-03"},{"name":"Leopard lace-bib blouse","category":"Tops","size":"M","details":"","price":"49","status":"available","photo":"assets/seed/04-photo.jpg","back":"","id":"seed-04"},{"name":"Navy dotted tank","category":"Tops","size":"S to semi M","details":"","price":"49","status":"available","photo":"assets/seed/05-photo.jpg","back":"","id":"seed-05"},{"name":"Aqua lace halter","category":"Tops","size":"S-M","details":"","price":"49","status":"sold","photo":"assets/seed/06-photo.jpg","back":"","id":"seed-06"},{"name":"Coral crochet-trim top","category":"Tops","size":"S-M","details":"","price":"49","status":"available","photo":"assets/seed/07-photo.jpg","back":"","id":"seed-07"},{"name":"Black ribbon-tie top","category":"Tops","size":"S-M","details":"","price":"49","status":"available","photo":"assets/seed/08-photo.jpg","back":"","id":"seed-08"},{"name":"Dark green babydoll top","category":"Tops","size":"M-L","details":"","price":"49","status":"available","photo":"assets/seed/09-photo.jpg","back":"","id":"seed-09"},{"name":"Red graphic halter","category":"Tops","size":"S-M","details":"","price":"49","status":"sold","photo":"assets/seed/10-photo.jpg","back":"","id":"seed-10"},{"name":"Polka dot half-zip","category":"Jackets","size":"M-L","details":"","price":"49","status":"available","photo":"assets/seed/11-photo.jpg","back":"","id":"seed-11"},{"name":"Floral mesh top (outer layer only)","category":"Tops","size":"M","details":"","price":"49","status":"available","photo":"assets/seed/12-photo.jpg","back":"","id":"seed-12"},{"name":"Paisley bell-sleeve top","category":"Tops","size":"S-M","details":"","price":"49","status":"available","photo":"assets/seed/13-photo.jpg","back":"","id":"seed-13"},{"name":"Cream ruffle vest","category":"Jackets","size":"M","details":"","price":"49","status":"sold","photo":"assets/seed/14-photo.jpg","back":"","id":"seed-14"},{"name":"Cream crochet shrug","category":"Jackets","size":"M","details":"","price":"49","status":"sold","photo":"assets/seed/15-photo.jpg","back":"","id":"seed-15"},{"name":"Black and white floral top","category":"Tops","size":"M","details":"","price":"49","status":"available","photo":"assets/seed/16-photo.jpg","back":"","id":"seed-16"},{"name":"Orange leopard bra top","category":"Bra tops","size":"","details":"","price":"49","status":"available","photo":"assets/seed/17-photo.jpg","back":"","id":"seed-17"},{"name":"Pink leopard halter top","category":"Bra tops","size":"","details":"","price":"49","status":"sold","photo":"assets/seed/18-photo.jpg","back":"","id":"seed-18"},{"name":"Black polka dot halter","category":"Bra tops","size":"","details":"","price":"49","status":"available","photo":"assets/seed/19-photo.jpg","back":"","id":"seed-19"},{"name":"Cream dotted bra top","category":"Bra tops","size":"","details":"","price":"49","status":"available","photo":"assets/seed/20-photo.jpg","back":"","id":"seed-20"},{"name":"Plum hooded dress","category":"Dresses","size":"","details":"","price":"49","status":"available","photo":"assets/seed/21-photo.jpg","back":"","id":"seed-21"},{"name":"Wine off-shoulder dress","category":"Dresses","size":"","details":"","price":"49","status":"available","photo":"assets/seed/22-photo.jpg","back":"","id":"seed-22"},{"name":"Pink skull tank dress","category":"Dresses","size":"","details":"","price":"49","status":"available","photo":"assets/seed/23-photo.jpg","back":"","id":"seed-23"},{"name":"Black lace slip dress","category":"Dresses","size":"","details":"","price":"49","status":"available","photo":"assets/seed/24-photo.jpg","back":"","id":"seed-24"},{"name":"Leopard lace-trim dress","category":"Dresses","size":"","details":"","price":"49","status":"available","photo":"assets/seed/25-photo.jpg","back":"","id":"seed-25"},{"name":"Navy tiered ruffle dress","category":"Dresses","size":"","details":"","price":"49","status":"sold","photo":"assets/seed/26-photo.jpg","back":"","id":"seed-26"},{"name":"Navy sailor-collar dress","category":"Dresses","size":"","details":"","price":"49","status":"sold","photo":"assets/seed/27-photo.jpg","back":"","id":"seed-27"},{"name":"Olive button-front dress","category":"Dresses","size":"","details":"","price":"49","status":"sold","photo":"assets/seed/28-photo.jpg","back":"","id":"seed-28"},{"name":"Teal open-back script tank","category":"Tops","size":"M","details":"","price":"49","status":"available","photo":"assets/seed/29-photo.jpg","back":"assets/seed/29-back.jpg","id":"seed-29"},{"name":"Pink embroidered halter","category":"Tops","size":"M-L","details":"","price":"49","status":"available","photo":"assets/seed/30-photo.jpg","back":"","id":"seed-30"},{"name":"Tie-dye halter top","category":"Tops","size":"L-XL","details":"","price":"49","status":"available","photo":"assets/seed/31-photo.jpg","back":"","id":"seed-31"},{"name":"Navy script halter","category":"Tops","size":"L-XL","details":"","price":"49","status":"sold","photo":"assets/seed/32-photo.jpg","back":"","id":"seed-32"},{"name":"Juicy Couture sleepwear shorts","category":"Shorts","size":"S-M, stretchable","details":"Authentic","price":"349","status":"available","photo":"/uploads/42fb980b40d6a3220205.jpg","back":"/uploads/a0097a129a39073b9fb9.jpg","ownprice":"1","id":"seed-35"},{"name":"White polka-dot maxi skirt","category":"Skirts","size":"S-M","details":"Waist 26-27 in (stretches to 29), length 32.5 in. Gartered waist.","price":"79","status":"available","photo":"assets/seed/35-photo.jpg","back":"","id":"seed-36"},{"name":"Blue flare jeans","category":"Pants","size":"Waist 30","details":"Waist 30 in, length 39 in, hem 10.7 in. Raw hem.","price":"79","status":"available","photo":"assets/seed/36-photo.jpg","back":"assets/seed/36-back.jpg","id":"seed-37"},{"name":"Denim maxi skirt, frayed hem","category":"Skirts","size":"S-M","details":"Waist 25-26 in, length 36 in. Raw frayed hem.","price":"79","status":"available","photo":"assets/seed/37-photo.jpg","back":"","id":"seed-38"},{"name":"Black flare jeans","category":"Pants","size":"Waist 27-28","details":"Waist 27-28 in, length 41 in, hem 11 in. Triple-button waist.","price":"79","status":"available","photo":"assets/seed/38-photo.jpg","back":"assets/seed/38-back.jpg","id":"seed-39"},{"name":"Dark wash flare jeans","category":"Pants","size":"Waist 31-32","details":"Waist 31-32 in, length 38 in, hem 9.5 in. Faded wash.","price":"79","status":"available","photo":"assets/seed/39-photo.jpg","back":"assets/seed/39-back.jpg","id":"seed-40"}]; // sample catalog, shown when the server has no items yet, shown when the server has no items yet
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -1224,7 +1236,12 @@ function draw(first) {
     b.setAttribute("aria-selected", on ? "true" : "false");
     b.setAttribute("tabindex", on ? "0" : "-1");
   });
-  const catNames = ["All", ...new Set(all.map(x => x.category).filter(Boolean))];
+  const tabItems = all.filter(x => {
+    if (tab === "Liked") return likes.has(x.id);
+    if (tab === "Sold") return x.status === "sold";
+    return x.status !== "sold";
+  });
+  const catNames = ["All", ...new Set(tabItems.map(x => x.category).filter(Boolean))];
   if (!catNames.includes(kind)) kind = "All";
   const cats = $("#cats");
   const catKey = catNames.join("|") + "#" + kind;
@@ -1237,11 +1254,9 @@ function draw(first) {
   }));
   drawnCats = catKey;
   const q = query.trim().toLowerCase();
-  const list = all.filter(x => {
+  const list = tabItems.filter(x => {
     if (q && !(`${x.name} ${x.category} ${x.size} ${x.details}`.toLowerCase().includes(q))) return false;
     if (kind !== "All" && x.category !== kind) return false;
-    if (tab === "Liked") return likes.has(x.id);
-    if (tab === "Sold") return x.status === "sold";
     return true;
   });
   $("#count").textContent = loading ? "Loading pieces…" : (list.length ? `${list.length} ${list.length === 1 ? "piece" : "pieces"}` : "Nothing here yet");
@@ -1293,7 +1308,7 @@ function draw(first) {
   renderHeroPhoto(all);
   fillCatDatalist(all);
   prevKind = kind;
-  requestAnimationFrame(() => { moveTabPill(false); });
+  requestAnimationFrame(() => { moveTabPill(false); bubbleDodge(); });
 }
 
 /* ================= DIALOGS + ORDER ================= */
@@ -1312,7 +1327,7 @@ function renderZoom() {
   const img = $("#zoomImg");
   img.src = zoomSide === "back" ? x.back : x.photo;
   img.alt = x.name + (zoomSide === "back" ? " — back" : " — front");
-  $("#zoomCap").textContent = x.name + (x.status === "sold" ? " · Sold" : "");
+  $("#zoomCap").textContent = x.name + (zoomSide === "back" ? " · Back" : "") + (x.status === "sold" ? " · Sold" : "");
   const zeta = $("#zoomEta");
   if (x.arrival) { zeta.textContent = "Arrival: " + x.arrival; zeta.hidden = false; } else { zeta.textContent = ""; zeta.hidden = true; }
   $("#zoom").classList.toggle("sold", x.status === "sold");
@@ -1326,14 +1341,36 @@ function renderZoom() {
   like.dataset.id = x.id;
   like.dataset.name = x.name;
   paintHeart(like);
+  $("#zoomPrice").textContent = [x.size, priceText(x)].filter(Boolean).join(" · ");
+  const zb = $("#zoomBuy");
+  const sold = x.status === "sold";
+  zb.textContent = sold ? "Sold" : "Reserve";
+  zb.setAttribute("aria-disabled", sold ? "true" : "false");
 }
 
 let orderLine = "";
+let msgEdited = false;
 function fill() {
-  $("#msg").value = `${orderLine}\n\nComplete name: ${$("#fn").value}\nComplete address: ${$("#fa").value}\nContact number: ${$("#fc").value}`;
+  const m = $("#msg");
+  const fn = $("#fn").value, fa = $("#fa").value, fc = $("#fc").value;
+  if (!msgEdited) { m.value = `${orderLine}\n\nComplete name: ${fn}\nComplete address: ${fa}\nContact number: ${fc}`; return; }
+  m.value = m.value
+    .replace(/^Complete name: .*$/m, () => "Complete name: " + fn)
+    .replace(/^Complete address: .*$/m, () => "Complete address: " + fa)
+    .replace(/^Contact number: .*$/m, () => "Contact number: " + fc);
+}
+function setFlowStep(n) {
+  $$("#dlg .flow-step").forEach((s, i) => {
+    const done = i + 1 < n, on = i + 1 === n;
+    s.classList.toggle("done", done);
+    s.classList.toggle("on", on);
+    if (on) s.setAttribute("aria-current", "step"); else s.removeAttribute("aria-current");
+  });
 }
 function ask(text, item) {
   orderLine = text;
+  msgEdited = false;
+  setFlowStep(1);
   const box = $("#orderItem");
   box.replaceChildren();
   if (item) {
@@ -1410,11 +1447,17 @@ async function sendOrder(btn) {
     window.open(url, "_blank", "noopener,noreferrer");
     const copied = await copyText(msg);
     toast(copied ? "Message copied. Paste it in the chat ♡" : "Copy the message in the box, then paste it in the chat.");
+    setFlowStep(2);
+    const eta = $("#orderEta");
+    if (!/^Arrival:/.test(eta.textContent)) { eta.textContent = "Next: pay by GCash or GoTyme. The owner sends the total in chat."; eta.hidden = false; }
   }, 560);
 }
 let toastTimer = 0;
 function toast(text) {
   const t = $("#toast");
+  const open = $$("dialog[open]").pop();
+  const home = open || document.body;
+  if (t.parentNode !== home) home.append(t);
   t.textContent = text;
   t.classList.add("show");
   clearTimeout(toastTimer);
@@ -2375,6 +2418,28 @@ function measureBubble() {
 function setBubble() {
   bubble.style.transform = `translate3d(${bub.x.toFixed(1)}px, ${bub.y.toFixed(1)}px, 0) rotate(${bub.rot.toFixed(2)}deg)`;
 }
+/* move the DM bubble out of the way while it sits over a button or link */
+function bubbleDodge() {
+  if (bub.drag || !bub.base) return;
+  if (document.querySelector("dialog[open]")) { bubble.classList.remove("away"); return; }
+  const r = bubble.getBoundingClientRect();
+  const pts = [
+    [r.left + r.width / 2, r.top + r.height / 2],
+    [r.left + 10, r.top + 10],
+    [r.right - 10, r.bottom - 10]
+  ];
+  let hit = false;
+  for (const p of pts) {
+    if (p[0] < 0 || p[1] < 0 || p[0] > window.innerWidth || p[1] > window.innerHeight) continue;
+    for (const n of document.elementsFromPoint(p[0], p[1])) {
+      if (n === bubble || bubble.contains(n) || !n.closest) continue;
+      if (n.closest("button, a[href], input, textarea, select, summary, label, [role='button']")) hit = true;
+      break;
+    }
+    if (hit) break;
+  }
+  bubble.classList.toggle("away", hit);
+}
 function bubbleLoop(now) {
   const dt = Math.min(0.032, Math.max(0.008, (now - bub.last) / 1000));
   bub.last = now;
@@ -2433,6 +2498,7 @@ function endBubbleDrag() {
   bub.vrot *= 0.35;
   bub.lastMoveT = 0;
   bubbleKick();
+  bubbleDodge();
 }
 bubble.addEventListener("pointerup", e => {
   const moved = bub.moved;
@@ -2454,6 +2520,7 @@ function onScroll() {
     navRaf = 0;
     const y = window.scrollY;
     navEl.classList.toggle("scrolled", y > 6);
+    bubbleDodge();
     if (reduceMotion.matches) return;
     if (y > 160 && y > lastY + 4 && !document.querySelector("dialog[open]")) navEl.classList.add("hide");
     else if (y < lastY - 4 || y < 160) navEl.classList.remove("hide");
@@ -2470,16 +2537,33 @@ window.addEventListener("resize", () => {
   measureBubble();
   bub.tx = bub.ty = bub.x = bub.y = 0;
   setBubble();
+  bubbleDodge();
 });
 
 /* ================= EVENTS ================= */
-$("#tabs").addEventListener("click", e => {
-  const b = e.target.closest(".seg-btn");
-  if (!b || !b.dataset.tab) return;
-  if (tab === b.dataset.tab) return;
-  tab = b.dataset.tab;
+function selectTab(name) {
+  if (!name || tab === name) return;
+  tab = name;
   kind = "All";
   draw();
+}
+$("#tabs").addEventListener("click", e => {
+  const b = e.target.closest(".seg-btn");
+  if (b) selectTab(b.dataset.tab);
+});
+$("#tabs").addEventListener("keydown", e => {
+  const btns = $$("#tabs .seg-btn");
+  const i = btns.indexOf(document.activeElement);
+  if (i < 0) return;
+  let n = -1;
+  if (e.key === "ArrowRight") n = (i + 1) % btns.length;
+  else if (e.key === "ArrowLeft") n = (i - 1 + btns.length) % btns.length;
+  else if (e.key === "Home") n = 0;
+  else if (e.key === "End") n = btns.length - 1;
+  if (n < 0) return;
+  e.preventDefault();
+  btns[n].focus();
+  selectTab(btns[n].dataset.tab);
 });
 $("#footDm").addEventListener("click", () => window.open(MSG_URL, "_blank", "noopener,noreferrer"));
 $$("dialog").forEach(d => {
@@ -2487,6 +2571,11 @@ $$("dialog").forEach(d => {
     if (e.target !== d) return;
     const r = d.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+  });
+  d.addEventListener("close", () => {
+    const t = $("#toast");
+    if (t && d.contains(t)) document.body.append(t);
+    if (d.id === "zoom") bubbleDodge();
   });
 });
 document.addEventListener("click", e => {
@@ -2503,10 +2592,18 @@ $("#zoomFlip").addEventListener("click", () => {
   zoomSide = zoomSide === "back" ? "front" : "back";
   renderZoom();
 });
+$("#zoomBuy").addEventListener("click", () => {
+  const x = zoomItem;
+  if (!x) return;
+  if (x.status === "sold") { toast("This piece is already sold. ♡"); return; }
+  $("#zoom").close();
+  ask(`Mine po: ${x.name} (${x.size || "size not listed"}), ${priceText(x)}. Still available?`, x);
+});
 ["#fn", "#fa", "#fc"].forEach(sel => {
   const i = $(sel);
   i.addEventListener("input", () => { i.setCustomValidity(""); fill(); });
 });
+$("#msg").addEventListener("input", () => { msgEdited = true; });
 $$("#dlg [data-go]").forEach(b => b.addEventListener("click", () => sendOrder(b)));
 $("#orderForm").addEventListener("submit", e => { e.preventDefault(); sendOrder($("#goMsgr")); });
 
@@ -2547,6 +2644,7 @@ function boot() {
     reveals.forEach(n => io.observe(n));
   } else reveals.forEach(n => n.classList.add("in"));
   measureBubble();
+  requestAnimationFrame(bubbleDodge);
   draw();
   loadItems(false);
   // Wake the Studio server while the buyer looks at the shop, so the lock opens fast.
