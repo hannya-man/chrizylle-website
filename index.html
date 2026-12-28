@@ -517,6 +517,71 @@ dialog#admin .auth-row{padding:15px 17px;border-radius:20px}
 .auth-row:hover{transform:translateY(-1px);box-shadow:0 8px 20px -10px rgba(var(--sh-tint),.35)}
 .cloud-card{background:linear-gradient(180deg,var(--wash),var(--paper));border:1px solid var(--soft)}
 .switch-field{box-shadow:0 4px 14px -10px rgba(var(--sh-tint),.2)}
+/* ================= STUDIO PAGE (own tab) ================= */
+html.studio-mode body{background:var(--wash);overflow:hidden}
+html.studio-mode body::before{display:none}
+html.studio-mode body > *:not(#admin):not(#toast){display:none !important}
+html.studio-mode dialog#admin[open]{display:grid;grid-template-columns:228px minmax(0,1fr);grid-template-rows:100svh;position:fixed;inset:0;width:100%;max-width:none;max-height:none;height:100svh;margin:0;padding:0;border:0;border-radius:0;background:var(--wash);color:var(--ink);box-shadow:none;opacity:1;transform:none;overflow:hidden;transition:none}
+.st-side{display:flex;flex-direction:column;gap:4px;padding:26px 14px 18px;background:var(--paper);border-right:1px solid var(--soft);min-height:0}
+.st-brand{font:800 30px/1 var(--font);letter-spacing:-.045em;margin:0 12px 24px;color:var(--ink)}
+.st-nav{display:grid;gap:4px}
+.st-nav-btn{appearance:none;border:0;background:transparent;text-align:left;font:700 15.5px/1 var(--font);letter-spacing:-.012em;color:var(--ink-2);padding:13px 14px;border-radius:14px;cursor:pointer;white-space:nowrap;transition:background-color .2s var(--ease),color .2s var(--ease)}
+.st-nav-btn:hover{background:var(--wash);color:var(--ink)}
+.st-nav-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
+.st-nav-btn:focus-visible,.st-link:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+.st-side-foot{margin-top:auto}
+.st-link{display:block;text-decoration:none;font:700 14px/1 var(--font);color:var(--ink-2);padding:12px 14px;border-radius:14px;white-space:nowrap;transition:background-color .2s var(--ease),color .2s var(--ease)}
+.st-link:hover{background:var(--wash);color:var(--ink)}
+.st-main{min-width:0;height:100svh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:clamp(22px,4vw,44px)}
+.st-top,.st-body{max-width:940px}
+.st-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.st-title{font:800 clamp(2rem,4.4vw,3rem)/1 var(--font);letter-spacing:-.04em;margin:0}
+.st-sub{font:600 14px/1.4 var(--font);color:var(--ink-2);margin:9px 0 0}
+html.studio-mode dialog#admin.gate .st-top,
+html.studio-mode dialog#admin.gate .st-nav{display:none}
+html.studio-mode dialog#admin.gate .st-body{max-width:none}
+html.studio-mode #admGate{max-width:400px;margin:clamp(28px,9vh,110px) auto 0;text-align:center}
+html.studio-mode #admGate .gate-icon{width:56px;height:56px;border-radius:18px;margin:0 auto 16px;background:var(--ink);border:0;box-shadow:none}
+html.studio-mode #admGate .gate-title{font:800 clamp(1.9rem,4vw,2.4rem)/1.05 var(--font);letter-spacing:-.04em;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--ink);margin:0 0 10px}
+html.studio-mode #admGate .gate-note{max-width:36ch;margin:0 auto 18px}
+html.studio-mode #admGate .field{width:100%;text-align:left}
+html.studio-mode #admGate .auth-row{background:var(--paper);border:1px solid var(--soft);box-shadow:none;text-align:left}
+html.studio-mode #admGate .auth-row:hover{background:var(--wash);transform:none;box-shadow:none}
+html.studio-mode #admGate .code-box{background:var(--paper);box-shadow:inset 0 0 0 1px var(--soft)}
+html.studio-mode #admGate .code-box:focus{background:var(--paper);box-shadow:0 0 0 3px var(--pink)}
+html.studio-mode #admGate .secret-box{box-shadow:none}
+html.studio-mode #admGate .pill--block{display:flex}
+html.studio-mode .cloud-card{background:var(--paper);border:1px solid var(--soft);box-shadow:none;margin-bottom:14px}
+html.studio-mode .admin-search{display:block;margin:0 0 16px;background:var(--paper);border:1px solid var(--soft);border-radius:16px;padding:14px 18px;font:600 15.5px/1.3 var(--font);letter-spacing:-.01em}
+html.studio-mode .admin-search::placeholder{color:var(--ink-2);opacity:.7}
+html.studio-mode .adm-items{display:grid;gap:0;max-height:none;overflow:visible;padding:4px 18px;background:var(--paper);border:1px solid var(--soft);border-radius:22px}
+html.studio-mode .adm-item{background:transparent;border:0;border-radius:0;box-shadow:none;border-bottom:1px solid var(--wash);padding:14px 0;gap:14px;transform:none}
+html.studio-mode .adm-item:hover{transform:none;box-shadow:none}
+html.studio-mode .adm-item:last-child{border-bottom:0}
+html.studio-mode .adm-thumb{box-shadow:none;background:var(--wash);border-radius:12px}
+html.studio-mode .hold{background:var(--wash);color:var(--ink)}
+html.studio-mode .hold:hover{background:var(--soft)}
+html.studio-mode .hold.is-holding{color:#fff}
+html.studio-mode .adm-info b{font-size:15px}
+html.studio-mode .adm-items .admin-empty{background:transparent;padding:28px 8px}
+html.studio-mode .adm-export h3,html.studio-mode .adm-sec summary{font:700 15px/1.2 var(--font);letter-spacing:-.012em;text-transform:none;color:var(--ink);margin:0 0 12px}
+html.studio-mode .adm-export,html.studio-mode .adm-sec{margin-top:22px;padding-top:20px;border-top:1px solid var(--soft)}
+html.studio-mode #admFormWrap{background:var(--paper);border:1px solid var(--soft);border-radius:22px;padding:clamp(18px,3vw,28px)}
+html.studio-mode #admFormTitle{display:none}
+@media(max-width:760px){
+  html.studio-mode dialog#admin[open]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .st-side{flex-direction:row;align-items:center;gap:6px;padding:10px 12px;border-right:0;border-bottom:1px solid var(--soft);overflow-x:auto}
+  .st-brand{font-size:22px;margin:0 8px 0 2px}
+  .st-nav{display:flex;gap:2px}
+  .st-nav-btn{padding:10px 13px}
+  .st-side-foot{margin:0 0 0 auto}
+  .st-link{padding:10px 12px}
+  .st-main{height:auto;min-height:0;padding:18px 16px 40px}
+  .st-top{margin-bottom:16px;align-items:center}
+  html.studio-mode .adm-items{padding:2px 14px}
+  html.studio-mode .adm-item{gap:10px;padding:12px 0}
+  html.studio-mode #admGate{margin-top:24px}
+}
 /* scrollbars */
 html{scrollbar-width:thin;scrollbar-color:var(--pink-deep) transparent}
 *::-webkit-scrollbar{width:10px;height:10px}
@@ -771,27 +836,34 @@ html{scrollbar-width:thin;scrollbar-color:var(--pink-deep) transparent}
   <p class="zoom-eta" id="zoomEta" hidden></p>
 </dialog>
 
-<dialog id="admin" class="sheet sheet--wide" aria-labelledby="adminTitle">
-  <div class="sheet-head">
-    <h2 class="sheet-title" id="adminTitle">Studio</h2>
-    <button type="button" class="x" data-close aria-label="Close admin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
-  </div>
-  <div class="sheet-body">
-    <div id="admGate"></div>
-    <div id="admPanel" hidden>
-      <div id="cloudBox"></div>
-      <div class="adm-bar">
-        <div class="tabs" role="group" aria-label="Admin views">
-          <button type="button" class="seg-btn" id="admTabList" aria-pressed="true">Catalog</button>
-          <button type="button" class="seg-btn" id="admTabAdd" aria-pressed="false">+ Add item</button>
-        </div>
-        <button type="button" class="mini" id="admLock">Sign out</button>
+<dialog id="admin" class="studio-page" aria-labelledby="adminTitle">
+  <aside class="st-side">
+    <h1 class="st-brand" id="adminTitle">Studio</h1>
+    <nav class="st-nav" aria-label="Studio views">
+      <button type="button" class="st-nav-btn" id="admTabList" aria-pressed="true">Catalog</button>
+      <button type="button" class="st-nav-btn" id="admTabAdd" aria-pressed="false">Add piece</button>
+    </nav>
+    <div class="st-side-foot">
+      <a class="st-link" href="./">View shop</a>
+    </div>
+  </aside>
+  <div class="st-main">
+    <header class="st-top">
+      <div>
+        <h2 class="st-title" id="admViewTitle">Catalog</h2>
+        <p class="st-sub" id="admCount"></p>
       </div>
-      <div id="admList">
-        <input type="search" id="admSearch" class="admin-search" placeholder="Search items…" aria-label="Search items">
-        <div class="adm-items" id="admItems"></div>
-        <div class="adm-export" id="admExport">
-          <h3>Backups</h3>
+      <button type="button" class="mini" id="admLock">Sign out</button>
+    </header>
+    <div class="st-body">
+      <div id="admGate"></div>
+      <div id="admPanel" hidden>
+        <div id="cloudBox"></div>
+        <div id="admList">
+          <input type="search" id="admSearch" class="admin-search" placeholder="Search pieces" aria-label="Search pieces">
+          <div class="adm-items" id="admItems"></div>
+          <div class="adm-export" id="admExport">
+            <h3>Backups</h3>
           <div class="row-btns">
             <button type="button" class="mini" id="admBackup">Download backup</button>
             <button type="button" class="mini" id="admExportSheet">Copy rows for Google Sheet</button>
@@ -834,6 +906,7 @@ html{scrollbar-width:thin;scrollbar-color:var(--pink-deep) transparent}
           </div>
         </form>
       </div>
+    </div>
     </div>
   </div>
 </dialog>
@@ -1572,24 +1645,48 @@ async function refreshStatus() {
   status = await api("/api/status");
   return status;
 }
+function studioUrl() {
+  if (ON_STUDIO_HOST) return new URL("?studio=1", location.href).href;
+  return STUDIO_URL ? STUDIO_URL + "/?studio=1" : new URL("?studio=1", location.href).href;
+}
+/* the lock and the Studio link open the dashboard in its own tab */
 function openAdmin() {
-  if (!ON_STUDIO_HOST && STUDIO_URL) { location.href = STUDIO_URL + "?studio=1"; return; }
-  openDlg(adm);
+  const url = studioUrl();
+  const w = window.open(url, "_blank");
+  if (w) { try { w.opener = null; } catch (e) {} }
+  else location.href = url;
+}
+function showGate() {
+  adm.classList.add("gate");
   $("#admPanel").hidden = true;
   $("#admGate").hidden = false;
+}
+function openStudio() {
+  document.documentElement.classList.add("studio-mode");
+  document.title = "Studio — angel_inlace";
+  if (!adm.open) adm.show();
+  showGate();
   const gate = $("#admGate");
   gate.replaceChildren(el("p", "gate-note", "Checking secure sign-in…"));
-  refreshStatus().then(() => {
+  refreshStatus().then(async () => {
     if (!adm.open) return;
-    if (status.authenticated) renderPanel(); else renderGate();
+    if (status.authenticated) { await loadItems(true); renderPanel(); }
+    else renderGate();
   }).catch(() => renderServerMissing());
 }
 function renderServerMissing() {
+  showGate();
   const gate = $("#admGate");
-  $("#admPanel").hidden = true;
-  gate.hidden = false;
   gate.replaceChildren();
   gate.append(gateIcon(ICON.shield));
+  if (!ON_STUDIO_HOST && STUDIO_URL) {
+    gate.append(el("h3", "gate-title", "Studio needs its own site"));
+    gate.append(el("p", "gate-note", "Sign-in and saving run on the Studio server. Open Studio there."));
+    const a = el("a", "pill pill--dark pill--block", "Open Studio");
+    a.href = STUDIO_URL + "/?studio=1";
+    gate.append(a);
+    return;
+  }
   gate.append(el("h3", "gate-title", "Admin needs the server"));
   gate.append(el("p", "gate-note", "You opened the site without the secure admin server, so admin is off. Passkey login, Google Authenticator, and saving to your Google Sheet all run on the server."));
   const box = el("div", "code-box");
@@ -1599,13 +1696,12 @@ function renderServerMissing() {
   gate.append(el("p", "gate-note", "Then open the address the server prints (http://localhost:8080, not the IP address, so passkeys work) and click Admin again."));
   const b = el("button", "pill pill--light pill--sm", "Try again");
   b.type = "button";
-  b.addEventListener("click", () => openAdmin());
+  b.addEventListener("click", () => openStudio());
   gate.append(b);
 }
 async function renderGate() {
   const gate = $("#admGate");
-  $("#admPanel").hidden = true;
-  gate.hidden = false;
+  showGate();
   gate.replaceChildren(el("p", "gate-note", "Checking secure sign-in…"));
   let st;
   try { st = await refreshStatus(); } catch (e) { renderServerMissing(); return; }
@@ -1637,9 +1733,7 @@ async function renderGate() {
     };
     b.addEventListener("click", submit);
     inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); submit(); } });
-    const back = el("button", "pill pill--light pill--block", "Back"); back.type = "button"; back.style.marginTop = "8px";
-    back.addEventListener("click", () => { try { adm.close(); } catch (e) {} });
-    gate.append(b, back, msg);
+    gate.append(b, msg);
     setTimeout(() => inp.focus(), 60);
     return;
   }
@@ -1701,9 +1795,6 @@ async function renderGate() {
     gate.append(b);
     setTimeout(() => boxes[0].focus(), 60);
   }
-  const backBtn = el("button", "pill pill--light pill--block", "Back"); backBtn.type = "button"; backBtn.style.marginTop = "10px";
-  backBtn.addEventListener("click", () => { try { adm.close(); } catch (e) {} });
-  gate.append(backBtn);
   const invToggle = el("button", "mini", "Join as admin with an invite code");
   invToggle.type = "button";
   invToggle.style.marginTop = "10px";
@@ -1955,6 +2046,7 @@ function makeHold(label, ariaLabel, onDone) {
 
 /* ---------- admin panel ---------- */
 function renderPanel() {
+  adm.classList.remove("gate");
   $("#admGate").hidden = true;
   $("#admGate").replaceChildren();
   $("#admPanel").hidden = false;
@@ -2013,9 +2105,18 @@ function showAdminTab(t) {
   $("#admTabAdd").setAttribute("aria-pressed", t === "form" ? "true" : "false");
   $("#admList").hidden = t !== "list";
   $("#admFormWrap").hidden = t !== "form";
+  const vt = $("#admViewTitle");
+  if (vt) vt.textContent = t === "list" ? "Catalog" : (editingId ? "Edit piece" : "New piece");
+  const cnt = $("#admCount");
+  if (cnt) cnt.hidden = t !== "list";
 }
 function renderAdminList() {
   const wrap = $("#admItems");
+  const cnt = $("#admCount");
+  if (cnt) {
+    const forSale = baseItems.filter(x => x.status !== "sold").length;
+    cnt.textContent = baseItems.length ? `${baseItems.length} pieces · ${forSale} for sale · ${baseItems.length - forSale} sold` : "No pieces yet";
+  }
   const q = ($("#admSearch") && $("#admSearch").value || "").trim().toLowerCase();
   const all = baseItems.filter(x => !q || (x.name + " " + (x.category||"") + " " + (x.size||"")).toLowerCase().includes(q));
   wrap.replaceChildren();
@@ -2131,7 +2232,7 @@ function openItemForm(item) {
   $("#fSubmitLabel").textContent = item ? "Save changes" : "Add item";
   renderFormPreview();
   showAdminTab("form");
-  if (adm.scrollTop) adm.scrollTop = 0;
+  const sm = adm.querySelector(".st-main"); if (sm) sm.scrollTop = 0;
   $("#fName").focus({ preventScroll: true });
 }
 function cancelItemForm() {
@@ -2632,6 +2733,9 @@ $("#fBackFile").addEventListener("change", e => onFileChange(e.target, "back"));
 /* ================= BOOT ================= */
 function boot() {
   $("#year").textContent = String(new Date().getFullYear());
+  let studio = false;
+  try { studio = new URLSearchParams(location.search).get("studio") === "1"; } catch (e) {}
+  if (studio) { openStudio(); document.documentElement.dataset.aiReady = "1"; return; }
   const sp = String(SALE_PRICE || "").replace(/^₱/, "").trim();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => moveTabPill(true)).catch(() => {});
   const reveals = $$(".reveal");
@@ -2649,7 +2753,6 @@ function boot() {
   loadItems(false);
   // Wake the Studio server while the buyer looks at the shop, so the lock opens fast.
   if (!ON_STUDIO_HOST && STUDIO_URL) { try { fetch(STUDIO_URL + "/api/status", { mode: "no-cors", cache: "no-store" }).catch(() => {}); } catch (e) {} }
-  try { if (new URLSearchParams(location.search).get("studio") === "1") openAdmin(); } catch (e) {}
   moveTabPill(true);
   document.documentElement.dataset.aiReady = "1";
 }
