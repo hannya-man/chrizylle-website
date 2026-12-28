@@ -47,7 +47,7 @@ const COOKIE_NAME = "ai_sid";
 
 /* ---------- small helpers ---------- */
 class ApiError extends Error {
-  constructor(status, message, code) { super(message); this.status = status; this.code = code || ""; }
+  constructor(status, message, code, retryAfter) { super(message); this.status = status; this.code = code || ""; this.retryAfter = retryAfter || 0; }
 }
 function readJson(file, fallback) { try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return fallback; } }
 function writeJson(file, val) {
@@ -60,8 +60,8 @@ function clean(v, max) {
   return String(v).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 }
 function safeEqual(a, b) {
-  const x = Buffer.from(String(a)), y = Buffer.from(String(b));
-  if (x.length !== y.length) return false;
+  const x = crypto.createHash("sha256").update(String(a || "")).digest();
+  const y = crypto.createHash("sha256").update(String(b || "")).digest();
   return crypto.timingSafeEqual(x, y);
 }
 function safeImage(u) {
@@ -80,6 +80,12 @@ function safeImage(u) {
     if (!url.hostname.includes(".") || url.hostname.length > 253) return "";
     return url.href.slice(0, 600);
   } catch { return ""; }
+}
+function imageKind(buf) {
+  if (buf.length > 8 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "jpg";
+  if (buf.length > 8 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return "png";
+  if (buf.length > 12 && buf.subarray(0, 4).toString("latin1") === "RIFF" && buf.subarray(8, 12).toString("latin1") === "WEBP") return "webp";
+  return "";
 }
 function normalizeItem(raw) {
   if (!raw || typeof raw !== "object") return null;
@@ -132,28 +138,38 @@ function loadSetupToken() {
 }
 const SETUP_TOKEN = loadSetupToken();
 
-/* ---------- rate limit ---------- */
-const rate = new Map(); // key -> { fails, until, start }
-function rateBlocked(key) {
-  const r = rate.get(key);
-  if (!r) return 0;
+/* ---------- lockout: 7 failed tries → wait 30 minutes (kept across restarts) ---------- */
+const LOCK_FILE = path.join(DATA, "auth-lock.json");
+const LOCK_MAX_FAILS = 7;
+const LOCK_MS = 30 * 60 * 1000;
+function readLock() {
+  const l = readJson(LOCK_FILE, {});
+  return { fails: Math.max(0, Number(l.fails) || 0), until: Number(l.until) || 0 };
+}
+let lockState = readLock();
+function saveLock() { try { writeJson(LOCK_FILE, lockState); } catch (e) { console.error("[lock]", e && e.message); } }
+function lockSeconds() {
   const now = Date.now();
-  if (r.until > now) return Math.ceil((r.until - now) / 1000);
-  const win = r.windowMs || 600000;
-  if (now - r.start > win) { rate.delete(key); return 0; }
+  if (lockState.until > now) return Math.ceil((lockState.until - now) / 1000);
+  if (lockState.until) { lockState = { fails: 0, until: 0 }; saveLock(); }
   return 0;
 }
-function rateFail(key, maxFails, lockMs, windowMs) {
-  const now = Date.now();
-  let r = rate.get(key);
-  if (!r || now - r.start > windowMs) r = { fails: 0, until: 0, start: now, windowMs: windowMs };
-  r.fails++;
-  if (r.fails >= maxFails) { r.until = now + lockMs; r.fails = 0; r.start = now; r.windowMs = windowMs; }
-  r.windowMs = windowMs;
-  rate.set(key, r);
+function assertUnlocked() {
+  const sec = lockSeconds();
+  if (sec > 0) throw new ApiError(429, "Too many attempts. Try again later.", "locked", sec);
 }
-function rateClear(key) { rate.delete(key); }
-setInterval(() => { const now = Date.now(); for (const [k, r] of rate) if (r.until < now && now - r.start > 600000) rate.delete(k); }, 60000).unref();
+/* count one failed credential, then throw: 401 on a normal miss, 429 when the lock starts */
+function lockFail(message) {
+  lockState.fails = (Number(lockState.fails) || 0) + 1;
+  if (lockState.fails >= LOCK_MAX_FAILS) lockState = { fails: 0, until: Date.now() + LOCK_MS };
+  saveLock();
+  const sec = lockSeconds();
+  if (sec > 0) throw new ApiError(429, "Too many attempts. Try again later.", "locked", sec);
+  throw new ApiError(401, message || "Wrong code.");
+}
+function lockClear() {
+  if (lockState.fails || lockState.until) { lockState = { fails: 0, until: 0 }; saveLock(); }
+}
 
 /* ---------- TOTP (server side) ---------- */
 const B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
@@ -196,6 +212,11 @@ function checkTotp(secret, code, lastStep) {
   return 0;
 }
 
+/* ---------- env TOTP replay guard: remember the last used step on disk ---------- */
+const ENV_TOTP_STEP_FILE = path.join(DATA, "totp-step.json");
+function envLastTotpStep() { const o = readJson(ENV_TOTP_STEP_FILE, {}); return Math.max(0, Number(o.step) || 0); }
+function setEnvTotpStep(step) { try { writeJson(ENV_TOTP_STEP_FILE, { step: Math.max(0, Number(step) || 0) }); } catch (e) { console.error("[totp step]", e && e.message); } }
+
 /* ---------- sessions + cookies ---------- */
 const sessions = new Map(); // token -> { exp, created }
 const setupTickets = new Map(); // ticket -> exp
@@ -207,22 +228,38 @@ function parseCookies(req) {
   for (const part of raw.split(";")) {
     const i = part.indexOf("=");
     if (i < 0) continue;
-    out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+    let v = part.slice(i + 1).trim();
+    try { v = decodeURIComponent(v); } catch (e) {}
+    out[part.slice(0, i).trim()] = v;
   }
   return out;
 }
+function isLocalHost(host) {
+  return /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(String(host || "").trim());
+}
+function reqHost(req) {
+  return String(req.headers.host || req.headers["x-forwarded-host"] || "").split(",")[0].trim();
+}
+function reqIsHttps(req) {
+  if (String(req.headers["x-forwarded-proto"] || "").toLowerCase().includes("https")) return true;
+  return req.protocol === "https";
+}
 function getOrigin(req) {
   if (SITE_ORIGIN) return SITE_ORIGIN;
-  const proto = String(req.headers["x-forwarded-proto"] || req.protocol || "http").split(",")[0].trim();
-  const host = String(req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim();
-  return proto + "://" + host;
+  const host = reqHost(req);
+  const https = reqIsHttps(req) || !isLocalHost(host);
+  return (https ? "https://" : "http://") + host;
 }
 function getRpID(req) {
   if (process.env.RP_ID) return String(process.env.RP_ID).trim();
   return new URL(getOrigin(req)).hostname;
 }
 function isSecureReq(req) {
-  return getOrigin(req).startsWith("https:") || process.env.COOKIE_SECURE === "1";
+  if (process.env.COOKIE_SECURE === "1") return true;
+  if (SITE_ORIGIN && SITE_ORIGIN.startsWith("https:")) return true;
+  const host = reqHost(req);
+  if (host && !isLocalHost(host)) return true;
+  return reqIsHttps(req);
 }
 function sessionFromReq(req) {
   const token = parseCookies(req)[COOKIE_NAME];
@@ -250,17 +287,28 @@ function requireAdmin(req, res, next) {
 function authorizeSetup(req, res, next) {
   if (sessionFromReq(req)) return next();
   const auth = getAuth();
-  if (auth.passkeys.length || auth.totp) return res.status(403).json({ error: "Setup is already done. Sign in instead." });
+  if (envTotpSecret() || auth.passkeys.length || auth.totp) return res.status(403).json({ error: "Setup is already done. Sign in instead." });
   const ticket = String(req.headers["x-setup-ticket"] || "");
   const exp = setupTickets.get(ticket);
   if (!exp || exp < Date.now()) return res.status(401).json({ error: "Setup session expired. Enter the setup token again." });
   next();
 }
+function sendErr(res, e) {
+  if (e && e.retryAfter) res.setHeader("Retry-After", String(e.retryAfter));
+  res.status((e && e.status) || 400).json({ error: (e && e.message) || "Request failed.", code: (e && e.code) || undefined, retryAfter: (e && e.retryAfter) || undefined });
+}
 function authorizePasskeyReg(req, res, next) {
   if (sessionFromReq(req)) return next();
   const invite = String(req.headers["x-passkey-invite"] || "").trim();
-  const iexp = passkeyInvites.get(invite);
-  if (invite && iexp && iexp > Date.now()) return next();
+  if (invite) {
+    try {
+      assertUnlocked();
+      const iexp = passkeyInvites.get(invite);
+      if (iexp && iexp > Date.now()) return next();
+      passkeyInvites.delete(invite);
+      lockFail("That invite link is not valid or has expired.");
+    } catch (e) { return sendErr(res, e); }
+  }
   return authorizeSetup(req, res, next);
 }
 function newChallenge(data) {
@@ -272,6 +320,7 @@ setInterval(() => {
   const now = Date.now();
   for (const [k, v] of challenges) if (v.exp < now) challenges.delete(k);
   for (const [k, v] of setupTickets) if (v < now) setupTickets.delete(k);
+  for (const [k, v] of passkeyInvites) if (v < now) passkeyInvites.delete(k);
   for (const [k, v] of sessions) if (v.exp < now) sessions.delete(k);
 }, 60000).unref();
 
@@ -439,7 +488,10 @@ async function importSeed() {
 const app = express();
 app.disable("x-powered-by");
 if (process.env.TRUST_PROXY === "1") app.set("trust proxy", 1);
-app.use(express.json({ limit: "5mb" }));
+// small JSON bodies for normal calls; a larger one only for the admin photo upload
+const jsonSmall = express.json({ limit: "64kb" });
+const jsonPhoto = express.json({ limit: "6mb" });
+app.use((req, res, next) => (req.path === "/api/admin/photo" ? next() : jsonSmall(req, res, next)));
 
 const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://docs.google.com https://chrizylle-website.onrender.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 app.use((req, res, next) => {
@@ -447,40 +499,59 @@ app.use((req, res, next) => {
   res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  if (isSecureReq(req)) res.setHeader("Strict-Transport-Security", "max-age=31536000");
   if (!req.path.startsWith("/api/")) res.setHeader("Content-Security-Policy", CSP);
   next();
 });
-// CSRF guard for state-changing API calls
+// CSRF guard for state-changing API calls: custom header + same origin, and never cached
 app.use("/api", (req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
   if (req.method === "GET" || req.method === "HEAD") return next();
   if (req.get("x-requested-with") !== "ai-admin") return res.status(403).json({ error: "Bad request.", code: "csrf" });
+  const origin = req.get("origin");
+  if (origin) {
+    let ok = false;
+    try {
+      if (SITE_ORIGIN) ok = origin === SITE_ORIGIN;
+      else ok = new URL(origin).host.toLowerCase() === reqHost(req).toLowerCase();
+    } catch (e) { ok = false; }
+    if (!ok) return res.status(403).json({ error: "Bad request.", code: "csrf" });
+  }
   next();
 });
 function wrap(fn) {
   return (req, res) => {
     Promise.resolve(fn(req, res)).catch(e => {
-      if (e instanceof ApiError) return res.status(e.status).json({ error: e.message, code: e.code || undefined });
+      if (e instanceof ApiError) {
+        if (e.retryAfter) res.setHeader("Retry-After", String(e.retryAfter));
+        return res.status(e.status).json({ error: e.message, code: e.code || undefined, retryAfter: e.retryAfter || undefined });
+      }
       console.error("[error]", req.method, req.path, e);
       res.status(500).json({ error: "Server error. Check the server terminal." });
     });
   };
 }
-function clientKey(req, prefix) { return prefix + ":" + (req.ip || req.socket.remoteAddress || "unknown"); }
 
 /* --- status --- */
 app.get("/api/status", wrap(async (req, res) => {
   const auth = getAuth();
   const envT = !!envTotpSecret();
-  res.json({
+  const authed = !!sessionFromReq(req);
+  const out = {
     ok: true,
     setup: envT || auth.passkeys.length > 0 || !!auth.totp,
     passkey: auth.passkeys.length > 0,
     totp: envT || !!auth.totp,
-    authenticated: !!sessionFromReq(req),
-    source: sheetMode ? "sheet" : "local",
-    sheetWrite: !sheetMode || !!(SHEET_WEBAPP && SHEET_SECRET),
-    sessionMinutes: Math.round(SESSION_MS / 60000)
-  });
+    authenticated: authed,
+    locked: lockSeconds()
+  };
+  // server details only go to a signed-in admin
+  if (authed) {
+    out.source = sheetMode ? "sheet" : "local";
+    out.sheetWrite = !sheetMode || !!(SHEET_WEBAPP && SHEET_SECRET);
+    out.sessionMinutes = Math.round(SESSION_MS / 60000);
+  }
+  res.json(out);
 }));
 
 /* --- public items --- */
@@ -492,14 +563,12 @@ app.get("/api/items", wrap(async (req, res) => {
 
 /* --- first-time setup --- */
 app.post("/api/setup/token", wrap(async (req, res) => {
+  assertUnlocked();
   const auth = getAuth();
   if (envTotpSecret() || auth.passkeys.length || auth.totp) throw new ApiError(409, "Setup is already done. Sign in instead.");
-  const key = clientKey(req, "setup");
-  const wait = rateBlocked(key);
-  if (wait) throw new ApiError(429, `Too many tries. Wait ${wait} seconds.`);
   const given = String((req.body && req.body.token) || "").trim();
-  if (!safeEqual(given, SETUP_TOKEN)) { rateFail(key, 6, 60000, 600000); throw new ApiError(401, "That setup token is not correct. Check the server terminal window."); }
-  rateClear(key);
+  if (!given || given.length > 200 || !safeEqual(given, SETUP_TOKEN)) lockFail("That setup token is not correct. Check the server terminal window.");
+  lockClear();
   const ticket = crypto.randomBytes(24).toString("base64url");
   setupTickets.set(ticket, Date.now() + 10 * 60 * 1000);
   res.json({ ok: true, ticket });
@@ -525,10 +594,18 @@ app.post("/api/setup/passkey/options", authorizePasskeyReg, wrap(async (req, res
   res.json({ id, options });
 }));
 app.post("/api/setup/passkey/verify", authorizePasskeyReg, wrap(async (req, res) => {
+  assertUnlocked();
+  const usedInvite = String(req.headers["x-passkey-invite"] || "").trim();
+  if (usedInvite) {
+    // one use only: burn the invite as soon as a registration attempt verifies
+    const iexp = passkeyInvites.get(usedInvite);
+    passkeyInvites.delete(usedInvite);
+    if (!iexp || iexp < Date.now()) lockFail("That invite link is not valid or has expired.");
+  }
   const id = String((req.body && req.body.id) || "");
   const ch = challenges.get(id);
   challenges.delete(id);
-  if (!ch || ch.kind !== "reg" || ch.exp < Date.now()) throw new ApiError(400, "Passkey request expired. Try again.");
+  if (!ch || ch.kind !== "reg" || ch.exp < Date.now()) lockFail("Passkey request expired. Try again.");
   let verification;
   try {
     verification = await verifyRegistrationResponse({
@@ -539,15 +616,14 @@ app.post("/api/setup/passkey/verify", authorizePasskeyReg, wrap(async (req, res)
       requireUserVerification: true,
       supportedAlgorithmIDs: [-7, -257]
     });
-  } catch (e) { console.error("[passkey verify]", e && e.message); throw new ApiError(400, "Passkey could not be verified. Open the site from the same address and try again."); }
-  if (!verification.verified || !verification.registrationInfo) throw new ApiError(400, "Passkey could not be verified.");
+  } catch (e) { console.error("[passkey verify]", e && e.message); lockFail("Passkey could not be verified. Open the site from the same address and try again."); }
+  if (!verification || !verification.verified || !verification.registrationInfo) lockFail("Passkey could not be verified.");
   const cred = verification.registrationInfo.credential;
   const auth = getAuth();
   auth.passkeys = auth.passkeys.filter(p => p.id !== cred.id);
   auth.passkeys.push({ id: cred.id, publicKey: Buffer.from(cred.publicKey).toString("base64url"), counter: cred.counter || 0, transports: cred.transports || [], createdAt: Date.now() });
   setAuth(auth);
-  const usedInvite = String(req.headers["x-passkey-invite"] || "").trim();
-  if (usedInvite && passkeyInvites.has(usedInvite)) passkeyInvites.delete(usedInvite);
+  lockClear();
   startSession(req, res);
   res.json({ ok: true, authenticated: true });
 }));
@@ -563,24 +639,24 @@ app.post("/api/setup/totp/begin", authorizeSetup, wrap(async (req, res) => {
   res.json({ id, secret, uri, qr });
 }));
 app.post("/api/setup/totp/verify", authorizeSetup, wrap(async (req, res) => {
+  assertUnlocked();
   const id = String((req.body && req.body.id) || "");
   const ch = challenges.get(id);
   if (!ch || ch.kind !== "totpreg" || ch.exp < Date.now()) { challenges.delete(id); throw new ApiError(400, "Setup expired. Start again."); }
   const step = checkTotp(ch.secret, req.body && req.body.code, 0);
-  if (!step) throw new ApiError(400, "That code did not match. Check the time on your phone and try again.");
+  if (!step) lockFail("That code did not match. Check the time on your phone and try again.");
   challenges.delete(id);
   const auth = getAuth();
   auth.totp = { secret: ch.secret, lastStep: step, createdAt: Date.now() };
   setAuth(auth);
+  lockClear();
   startSession(req, res);
   res.json({ ok: true, authenticated: true });
 }));
 
 /* --- login --- */
 app.post("/api/auth/passkey/options", wrap(async (req, res) => {
-  const key = clientKey(req, "plogin");
-  const wait = rateBlocked(key);
-  if (wait) throw new ApiError(429, `Too many tries. Wait ${wait} seconds.`);
+  assertUnlocked();
   const auth = getAuth();
   if (!auth.passkeys.length) throw new ApiError(400, "No passkey is registered.");
   const origin = getOrigin(req), rpID = getRpID(req);
@@ -594,9 +670,7 @@ app.post("/api/auth/passkey/options", wrap(async (req, res) => {
   res.json({ id, options });
 }));
 app.post("/api/auth/passkey/verify", wrap(async (req, res) => {
-  const key = clientKey(req, "plogin");
-  const wait = rateBlocked(key);
-  if (wait) throw new ApiError(429, `Too many tries. Wait ${wait} seconds.`);
+  assertUnlocked();
   const id = String((req.body && req.body.id) || "");
   const ch = challenges.get(id);
   challenges.delete(id);
@@ -604,7 +678,7 @@ app.post("/api/auth/passkey/verify", wrap(async (req, res) => {
   const response = req.body && req.body.response;
   const auth = getAuth();
   const stored = auth.passkeys.find(p => p.id === (response && response.id)) || auth.passkeys.find(p => p.id === (response && response.rawId));
-  if (!stored) { rateFail(key, 20, 30000, 300000); throw new ApiError(401, "This passkey is not registered."); }
+  if (!stored) lockFail("This passkey is not registered.");
   let verification;
   try {
     verification = await verifyAuthenticationResponse({
@@ -615,27 +689,27 @@ app.post("/api/auth/passkey/verify", wrap(async (req, res) => {
       requireUserVerification: true,
       credential: { id: stored.id, publicKey: Buffer.from(stored.publicKey, "base64url"), counter: stored.counter || 0, transports: stored.transports || [] }
     });
-  } catch (e) { console.error("[passkey login]", e && e.message); rateFail(key, 20, 30000, 300000); throw new ApiError(401, "Passkey check failed. Try again."); }
-  if (!verification.verified) { rateFail(key, 20, 30000, 300000); throw new ApiError(401, "Passkey check failed. Try again."); }
+  } catch (e) { console.error("[passkey login]", e && e.message); lockFail("Passkey check failed. Try again."); }
+  if (!verification || !verification.verified) lockFail("Passkey check failed. Try again.");
   stored.counter = Math.max(stored.counter || 0, verification.authenticationInfo.newCounter || 0);
   stored.lastUsedAt = Date.now();
   setAuth(auth);
-  rateClear(key);
+  lockClear();
   startSession(req, res);
   res.json({ ok: true, authenticated: true });
 }));
 app.post("/api/auth/totp", wrap(async (req, res) => {
-  const key = clientKey(req, "tlogin");
-  const wait = rateBlocked(key);
-  if (wait) throw new ApiError(429, `Too many tries. Wait ${wait} seconds.`);
+  assertUnlocked();
   const auth = getAuth();
-  const secret = envTotpSecret() || (auth.totp && auth.totp.secret);
+  const envSecret = envTotpSecret();
+  const secret = envSecret || (auth.totp && auth.totp.secret);
   if (!secret) throw new ApiError(400, "Google Authenticator is not set up.");
-  const lastStep = envTotpSecret() ? 0 : (auth.totp && auth.totp.lastStep) || 0;
+  const lastStep = envSecret ? envLastTotpStep() : ((auth.totp && auth.totp.lastStep) || 0);
   const step = checkTotp(secret, req.body && req.body.code, lastStep);
-  if (!step) { rateFail(key, 5, 30000, 300000); throw new ApiError(401, "That code is not correct, or it was already used. Wait for a fresh code."); }
-  if (!envTotpSecret() && auth.totp) { auth.totp.lastStep = step; setAuth(auth); }
-  rateClear(key);
+  if (!step) lockFail("That code is not correct, or it was already used. Wait for a fresh code.");
+  if (envSecret) setEnvTotpStep(step);
+  else if (auth.totp) { auth.totp.lastStep = step; setAuth(auth); }
+  lockClear();
   startSession(req, res);
   res.json({ ok: true, authenticated: true });
 }));
@@ -668,14 +742,17 @@ app.post("/api/admin/import-seed", requireAdmin, wrap(async (req, res) => {
   const count = await importSeed();
   res.json({ ok: true, count });
 }));
-app.post("/api/admin/photo", requireAdmin, wrap(async (req, res) => {
+app.post("/api/admin/photo", requireAdmin, jsonPhoto, wrap(async (req, res) => {
   const dataUrl = typeof (req.body && req.body.dataUrl) === "string" ? req.body.dataUrl : "";
+  if (dataUrl.length > 4.2 * 1024 * 1024) throw new ApiError(400, "Photo is too large (max 3 MB).");
   const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
   if (!m) throw new ApiError(400, "Photo must be a JPEG, PNG or WEBP.");
   const buf = Buffer.from(m[2], "base64");
   if (!buf.length) throw new ApiError(400, "Photo is empty.");
   if (buf.length > 3 * 1024 * 1024) throw new ApiError(400, "Photo is too large (max 3 MB).");
-  const file = crypto.randomBytes(10).toString("hex") + "." + (m[1] === "jpeg" ? "jpg" : m[1]);
+  const kind = imageKind(buf);
+  if (!kind || kind !== (m[1] === "jpeg" ? "jpg" : m[1])) throw new ApiError(400, "Photo must be a real JPEG, PNG or WEBP.");
+  const file = crypto.randomBytes(10).toString("hex") + "." + kind;
   // Render's disk is wiped on each deploy. Keep uploads in the owner's Google Drive
   // through the Sheet script so photos stay on the shop.
   if (sheetMode && SHEET_WEBAPP && SHEET_SECRET) {
@@ -703,9 +780,10 @@ app.use((req, res) => res.status(404).type("text/plain").send("Not found"));
 
 app.use((err, req, res, next) => {
   const code = Number(err && (err.status || err.statusCode)) || 500;
-  if (code === 413 || (err && err.type === "entity.too.large")) return res.status(413).json({ error: "Photo is too big." });
+  const api = String(req.path || "").startsWith("/api/");
+  if (code === 413 || (err && err.type === "entity.too.large")) return res.status(413).json({ error: api ? "Request is too large." : "Photo is too big." });
   // A missing file or a bad request is not a server fault: answer with its own code.
-  if (code < 500) return res.status(code).type("text/plain").send(code === 404 ? "Not found" : "Bad request");
+  if (code < 500) return api ? res.status(code).json({ error: code === 404 ? "Not found." : "Bad request." }) : res.status(code).type("text/plain").send(code === 404 ? "Not found" : "Bad request");
   console.error("[server error]", err);
   res.status(500).json({ error: "Server error." });
 });
@@ -723,7 +801,7 @@ app.listen(PORT, HOST, () => {
     console.log("");
     console.log("  FIRST-TIME SETUP TOKEN (keep private):");
     console.log("  " + SETUP_TOKEN);
-    console.log("  Open the site, click Admin, and paste this token.");
+    console.log("  Open the Studio link and paste this token in the box.");
   } else {
     console.log("  Admin login: " + [auth.passkeys.length ? "passkey" : "", auth.totp ? "authenticator" : ""].filter(Boolean).join(" + "));
   }

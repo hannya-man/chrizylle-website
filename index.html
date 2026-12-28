@@ -537,20 +537,40 @@ html.studio-mode dialog#admin[open]{display:grid;grid-template-columns:228px min
 .st-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
 .st-title{font:800 clamp(2rem,4.4vw,3rem)/1 var(--font);letter-spacing:-.04em;margin:0}
 .st-sub{font:600 14px/1.4 var(--font);color:var(--ink-2);margin:9px 0 0}
-html.studio-mode dialog#admin.gate .st-top,
-html.studio-mode dialog#admin.gate .st-nav{display:none}
-html.studio-mode dialog#admin.gate .st-body{max-width:none}
-html.studio-mode #admGate{max-width:400px;margin:clamp(28px,9vh,110px) auto 0;text-align:center}
-html.studio-mode #admGate .gate-icon{width:56px;height:56px;border-radius:18px;margin:0 auto 16px;background:var(--ink);border:0;box-shadow:none}
-html.studio-mode #admGate .gate-title{font:800 clamp(1.9rem,4vw,2.4rem)/1.05 var(--font);letter-spacing:-.04em;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--ink);margin:0 0 10px}
+/* gate: blank canvas */
+html.studio-mode dialog#admin.gate{background:var(--paper)}
+html.studio-mode dialog#admin.gate[open]{grid-template-columns:minmax(0,1fr)}
+html.studio-mode dialog#admin.gate .st-side,html.studio-mode dialog#admin.gate .st-top{display:none}
+dialog#admin.gate .st-side,dialog#admin.gate .st-top{display:none}
+html.studio-mode dialog#admin.gate .st-main{display:flex;align-items:center;justify-content:center;padding:24px;overflow:hidden}
+html.studio-mode dialog#admin.gate .st-body{display:flex;justify-content:center;width:100%;max-width:none}
+html.studio-mode #admGate{display:flex;flex-direction:column;align-items:center;width:min(100%,420px);margin:0;text-align:center}
+html.studio-mode #admGate .gate-icon{width:60px;height:60px;border-radius:20px;margin:0 0 26px;background:var(--ink);border:0;box-shadow:none}
+.gate-retry{cursor:pointer;transition:transform .25s var(--spring)}
+.gate-retry:hover{transform:scale(1.06)}
+html.studio-mode #admGate .gate-title{font:800 clamp(1.7rem,4vw,2.1rem)/1.05 var(--font);letter-spacing:-.04em;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--ink);margin:0 0 10px}
 html.studio-mode #admGate .gate-note{max-width:36ch;margin:0 auto 18px}
 html.studio-mode #admGate .field{width:100%;text-align:left}
 html.studio-mode #admGate .auth-row{background:var(--paper);border:1px solid var(--soft);box-shadow:none;text-align:left}
 html.studio-mode #admGate .auth-row:hover{background:var(--wash);transform:none;box-shadow:none}
-html.studio-mode #admGate .code-box{background:var(--paper);box-shadow:inset 0 0 0 1px var(--soft)}
+html.studio-mode #admGate .code-boxes{margin:0}
+html.studio-mode #admGate .code-box{width:46px;height:58px;border-radius:16px;background:var(--wash);font-size:23px;box-shadow:none}
 html.studio-mode #admGate .code-box:focus{background:var(--paper);box-shadow:0 0 0 3px var(--pink)}
 html.studio-mode #admGate .secret-box{box-shadow:none}
 html.studio-mode #admGate .pill--block{display:flex}
+.gate-timer{font:800 clamp(1.9rem,6vw,2.4rem)/1 var(--font);letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums;margin:0}
+.gate-invite{display:flex;align-items:center;gap:8px;width:100%}
+.gate-invite input{flex:1;min-width:0;height:54px;border:0;border-radius:18px;background:var(--wash);color:var(--ink);padding:0 18px;font:600 15px/1.3 var(--font);letter-spacing:-.01em}
+.gate-invite input:focus{outline:none;background:var(--paper);box-shadow:0 0 0 3px var(--pink)}
+.gate-go{flex:none;width:54px;height:54px;border-radius:50%;border:0;background:var(--ink);color:#fff;display:grid;place-items:center;cursor:pointer;transition:transform .25s var(--spring),opacity .2s}
+.gate-go:hover{transform:scale(1.06)}
+.gate-go:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.gate-go svg{width:22px;height:22px}
+.gate-tools{display:flex;gap:6px;margin-top:22px}
+.gate-ico{width:42px;height:42px;border-radius:50%;border:0;background:transparent;color:var(--ink-2);display:grid;place-items:center;cursor:pointer;transition:background-color .2s var(--ease),color .2s var(--ease)}
+.gate-ico:hover{background:var(--wash);color:var(--ink)}
+.gate-ico svg{width:20px;height:20px}
+.gate-ico:focus-visible,.gate-go:focus-visible,.gate-retry:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
 html.studio-mode .cloud-card{background:var(--paper);border:1px solid var(--soft);box-shadow:none;margin-bottom:14px}
 html.studio-mode .admin-search{display:block;margin:0 0 16px;background:var(--paper);border:1px solid var(--soft);border-radius:16px;padding:14px 18px;font:600 15.5px/1.3 var(--font);letter-spacing:-.01em}
 html.studio-mode .admin-search::placeholder{color:var(--ink-2);opacity:.7}
@@ -580,7 +600,10 @@ html.studio-mode #admFormTitle{display:none}
   .st-top{margin-bottom:16px;align-items:center}
   html.studio-mode .adm-items{padding:2px 14px}
   html.studio-mode .adm-item{gap:10px;padding:12px 0}
-  html.studio-mode #admGate{margin-top:24px}
+  html.studio-mode #admGate .code-box{width:40px;height:52px;border-radius:14px}
+  html.studio-mode #admGate .code-boxes{gap:6px}
+  #admGate .code-box{width:40px;height:52px;border-radius:14px}
+  #admGate .code-boxes{gap:6px}
 }
 /* scrollbars */
 html{scrollbar-width:thin;scrollbar-color:var(--pink-deep) transparent}
@@ -940,7 +963,10 @@ const ICON = {
   key: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 12l8-8m-3 0h3v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-  shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-2.9 8.4-7 10-4.1-1.6-7-5.6-7-10V6l7-3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-2.9 8.4-7 10-4.1-1.6-7-5.6-7-10V6l7-3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  link: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  numpad: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="7" cy="7" r="1.7"/><circle cx="12" cy="7" r="1.7"/><circle cx="17" cy="7" r="1.7"/><circle cx="7" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="17" cy="12" r="1.7"/><circle cx="12" cy="17" r="1.7"/></g></svg>',
+  arrow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m0 0l-6-6m6 6l-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
 
 /* ================= HELPERS ================= */
@@ -1040,6 +1066,7 @@ async function api(path, opts) {
     const err = new Error(data.error || "Request failed (" + res.status + ")");
     err.status = res.status;
     err.code = data.code || "";
+    err.retryAfter = Number(data.retryAfter) || 0;
     throw err;
   }
   return data;
@@ -1627,7 +1654,15 @@ async function browserGetPasskey(options) {
 /* ================= ADMIN ================= */
 const adm = $("#admin");
 let status = null;
+let pendingInvite = "";
+let gateTimerId = 0, gateLockedUntil = 0;
 let saveBusy = false, editingId = null, photoData = "", backData = "", formSold = false, formOwnPrice = false;
+function addNoIndex() {
+  if (document.querySelector('meta[name="robots"]')) return;
+  const m = document.createElement("meta");
+  m.name = "robots"; m.content = "noindex, nofollow";
+  document.head.append(m);
+}
 
 function gateIcon(svg) { const i = el("div", "gate-icon"); i.innerHTML = svg; return i; }
 function adminErr(error, show) {
@@ -1660,14 +1695,19 @@ function showGate() {
   adm.classList.add("gate");
   $("#admPanel").hidden = true;
   $("#admGate").hidden = false;
+  if (ON_STUDIO_HOST) document.title = "";
 }
 function openStudio() {
   document.documentElement.classList.add("studio-mode");
-  document.title = "Studio — angel_inlace";
+  addNoIndex();
+  if (!ON_STUDIO_HOST && STUDIO_URL) {
+    location.replace(STUDIO_URL.replace(/\/+$/, "") + "/?studio=1" + (pendingInvite ? "&invite=" + encodeURIComponent(pendingInvite) : ""));
+    return;
+  }
   if (!adm.open) adm.show();
   showGate();
   const gate = $("#admGate");
-  gate.replaceChildren(el("p", "gate-note", "Checking secure sign-in…"));
+  gate.replaceChildren(gateIcon(ICON.lock));
   refreshStatus().then(async () => {
     if (!adm.open) return;
     if (status.authenticated) { await loadItems(true); renderPanel(); }
@@ -1675,158 +1715,241 @@ function openStudio() {
   }).catch(() => renderServerMissing());
 }
 function renderServerMissing() {
+  stopGateTimer();
   showGate();
   const gate = $("#admGate");
   gate.replaceChildren();
-  gate.append(gateIcon(ICON.shield));
-  if (!ON_STUDIO_HOST && STUDIO_URL) {
-    gate.append(el("h3", "gate-title", "Studio needs its own site"));
-    gate.append(el("p", "gate-note", "Sign-in and saving run on the Studio server. Open Studio there."));
-    const a = el("a", "pill pill--dark pill--block", "Open Studio");
-    a.href = STUDIO_URL + "/?studio=1";
-    gate.append(a);
-    return;
-  }
-  gate.append(el("h3", "gate-title", "Admin needs the server"));
-  gate.append(el("p", "gate-note", "You opened the site without the secure admin server, so admin is off. Passkey login, Google Authenticator, and saving to your Google Sheet all run on the server."));
-  const box = el("div", "code-box");
-  const code = el("code", "", "cd server\nnpm install\nnpm start");
-  box.append(code);
-  gate.append(box);
-  gate.append(el("p", "gate-note", "Then open the address the server prints (http://localhost:8080, not the IP address, so passkeys work) and click Admin again."));
-  const b = el("button", "pill pill--light pill--sm", "Try again");
+  const b = el("button", "gate-icon gate-retry");
   b.type = "button";
+  b.innerHTML = ICON.lock;
+  b.setAttribute("aria-label", "Try again");
   b.addEventListener("click", () => openStudio());
   gate.append(b);
 }
-async function renderGate() {
+/* ---------- gate: blank canvas with a lock, 6 boxes, invite paste, lockout timer ---------- */
+function stopGateTimer() { if (gateTimerId) { clearInterval(gateTimerId); gateTimerId = 0; } }
+function gateWaitText(sec) {
+  sec = Math.max(0, Math.ceil(sec));
+  return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+}
+function gateShake() {
   const gate = $("#admGate");
+  gate.classList.remove("shake");
+  void gate.offsetWidth;
+  gate.classList.add("shake");
+  setTimeout(() => gate.classList.remove("shake"), 460);
+}
+function gateSay(text) {
+  const gate = $("#admGate");
+  let live = $("#gateLive");
+  if (!live) {
+    live = el("p", "sr-only");
+    live.id = "gateLive";
+    live.setAttribute("aria-live", "assertive");
+    gate.append(live);
+  }
+  live.textContent = text;
+}
+function gateIco(svg, label) {
+  const b = el("button", "gate-ico");
+  b.type = "button";
+  b.innerHTML = svg;
+  if (label) b.setAttribute("aria-label", label);
+  return b;
+}
+function gateGo(label) {
+  const b = el("button", "gate-go");
+  b.type = "button";
+  b.innerHTML = ICON.arrow;
+  if (label) b.setAttribute("aria-label", label);
+  return b;
+}
+function showLocked(seconds) {
+  stopGateTimer();
+  const sec = Math.max(1, Math.ceil(Number(seconds) || 0));
+  gateLockedUntil = Date.now() + sec * 1000;
+  if (status) status.locked = sec;
+  const gate = $("#admGate");
+  gate.replaceChildren(gateIcon(ICON.lock), el("p", "gate-timer"));
+  const timer = gate.querySelector(".gate-timer");
+  const tick = () => {
+    const left = Math.ceil((gateLockedUntil - Date.now()) / 1000);
+    if (left <= 0) { stopGateTimer(); renderGate(); return; }
+    timer.textContent = gateWaitText(left);
+  };
+  tick();
+  gateTimerId = setInterval(tick, 500);
+}
+function gateFail(e) {
+  if (e && (e.retryAfter || e.code === "locked")) { showLocked(e.retryAfter || 60); return; }
+  gateShake();
+  gateSay(e && e.message ? e.message : "Wrong. Try again.");
+}
+async function renderGate() {
+  stopGateTimer();
   showGate();
-  gate.replaceChildren(el("p", "gate-note", "Checking secure sign-in…"));
+  const gate = $("#admGate");
+  gate.replaceChildren(gateIcon(ICON.lock));
   let st;
   try { st = await refreshStatus(); } catch (e) { renderServerMissing(); return; }
   if (!adm.open || !gateOpen()) return;
-  gate.replaceChildren();
-  const msg = el("p", "form-msg");
-  msg.setAttribute("role", "status");
+  if (st.locked > 0) { showLocked(st.locked); return; }
+
+  const paint = icon => gate.replaceChildren(icon);
 
   if (!st.setup) {
-    gate.append(gateIcon(ICON.lock));
-    gate.append(el("h3", "gate-title", "Set up secure admin"));
-    gate.append(el("p", "gate-note", "Enter the setup token from the server terminal window. This proves you control the server. Then add a passkey or Google Authenticator."));
-    const f = el("label", "field");
-    f.append(el("span", "", "Setup token"));
+    // first run: one empty box for the setup token, no words
+    paint(gateIcon(ICON.lock));
+    const box = el("div", "gate-invite");
     const inp = el("input");
-    inp.type = "password"; inp.autocomplete = "off"; inp.placeholder = "Paste the token"; inp.setAttribute("aria-label", "Setup token");
-    f.append(inp);
-    gate.append(f);
-    const b = el("button", "pill pill--dark pill--block", "Continue");
-    b.type = "button";
+    inp.type = "password"; inp.autocomplete = "off"; inp.setAttribute("aria-label", "Setup token");
+    const go = gateGo("Continue");
     const submit = async () => {
-      msg.textContent = "";
-      b.disabled = true;
+      const t = inp.value.trim();
+      if (!t || go.disabled) { gateShake(); inp.focus(); return; }
+      go.disabled = true;
       try {
-        const r = await api("/api/setup/token", { method: "POST", body: { token: inp.value.trim() } });
+        const r = await api("/api/setup/token", { method: "POST", body: { token: t } });
         setupTicket = r.ticket;
         await renderSetupMethods();
-      } catch (e) { msg.textContent = e.message; b.disabled = false; inp.focus(); }
+      } catch (e) { go.disabled = false; inp.value = ""; inp.focus(); gateFail(e); }
     };
-    b.addEventListener("click", submit);
+    go.addEventListener("click", submit);
     inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); submit(); } });
-    gate.append(b, msg);
+    box.append(inp, go);
+    gate.append(box);
     setTimeout(() => inp.focus(), 60);
     return;
   }
 
-  gate.append(gateIcon(ICON.lock));
-  gate.append(el("h3", "gate-title", "Welcome back"));
-  if (st.passkey) {
-    const sup = await passkeySupport();
-    gate.append(authRow(ICON.key, "Biometrics / passkey", sup.ok ? "Use fingerprint, face, Windows Hello, or your device PIN" : sup.reason, () => loginPasskey(msg), !sup.ok));
-  }
-  if (st.totp) {
-    if (st.passkey) gate.append(el("p", "gate-or", "or use Google Authenticator"));
-    const f = el("label", "field");
-    f.append(el("span", "", "Enter the code"));
-    const wrap = el("div", "code-boxes");
-    const boxes = [];
-    for (let i = 0; i < 6; i++) {
-      const bx = el("input", "code-box");
-      bx.type = "text"; bx.inputMode = "numeric"; bx.maxLength = 1;
-      bx.autocomplete = i === 0 ? "one-time-code" : "off";
-      bx.setAttribute("aria-label", `Digit ${i + 1}`);
-      boxes.push(bx);
-      wrap.append(bx);
+  const support = st.passkey ? await passkeySupport().catch(() => ({ ok: false })) : { ok: false };
+
+  const renderCode = () => {
+    stopGateTimer();
+    paint(gateIcon(ICON.lock));
+    if (st.totp) {
+      const wrap = el("div", "code-boxes");
+      const boxes = [];
+      for (let i = 0; i < 6; i++) {
+        const bx = el("input", "code-box");
+        bx.type = "text"; bx.inputMode = "numeric"; bx.maxLength = 1;
+        bx.autocomplete = i === 0 ? "one-time-code" : "off";
+        bx.setAttribute("aria-label", "Digit " + (i + 1));
+        boxes.push(bx);
+        wrap.append(bx);
+      }
+      gate.append(wrap);
+      const readCode = () => boxes.map(x => x.value).join("");
+      const clearBoxes = () => { boxes.forEach(x => { x.value = ""; }); boxes[0].focus(); };
+      const setDisabled = d => boxes.forEach(x => { x.disabled = d; });
+      let sending = false;
+      const submit = async () => {
+        if (sending) return;
+        const code = readCode();
+        if (!/^\d{6}$/.test(code)) { gateShake(); boxes[0].focus(); return; }
+        sending = true;
+        setDisabled(true);
+        try {
+          await api("/api/auth/totp", { method: "POST", body: { code } });
+          wrap.classList.add("code-success");
+          await new Promise(r => setTimeout(r, 420));
+          await onSignedIn("Welcome back ♡");
+        } catch (e) {
+          sending = false;
+          setDisabled(false);
+          if (e && (e.retryAfter || e.code === "locked")) { gateFail(e); return; }
+          clearBoxes();
+          gateFail(e);
+        }
+      };
+      boxes.forEach((box, i) => {
+        box.addEventListener("input", () => {
+          box.value = (box.value || "").replace(/\D/g, "").slice(0, 1);
+          if (box.value && i < 5) boxes[i + 1].focus();
+          if (boxes.every(x => /^\d$/.test(x.value))) submit();
+        });
+        box.addEventListener("keydown", e => {
+          if (e.key === "Backspace" && !box.value && i > 0) { boxes[i - 1].focus(); boxes[i - 1].value = ""; }
+          if (e.key === "Enter") { e.preventDefault(); submit(); }
+        });
+        box.addEventListener("paste", e => {
+          const t = ((e.clipboardData || window.clipboardData).getData("text") || "").replace(/\D/g, "").slice(0, 6);
+          if (!t) return;
+          e.preventDefault();
+          t.split("").forEach((d, j) => { if (boxes[j]) boxes[j].value = d; });
+          boxes[Math.min(t.length, 5)].focus();
+          if (t.length === 6) submit();
+        });
+      });
+      setTimeout(() => boxes[0].focus(), 60);
     }
-    f.append(wrap);
-    gate.append(f);
-    const b = el("button", "pill pill--dark pill--block", "Unlock with code");
-    b.type = "button";
-    const readCode = () => boxes.map(x => x.value).join("");
-    const clearBoxes = () => { boxes.forEach(x => { x.value = ""; }); boxes[0].focus(); };
-    boxes.forEach((box, i) => {
-      box.addEventListener("input", () => {
-        box.value = (box.value || "").replace(/\D/g, "").slice(0, 1);
-        if (box.value && i < 5) boxes[i + 1].focus();
-        if (boxes.every(x => /^\d$/.test(x.value))) submit();
-      });
-      box.addEventListener("keydown", (e) => {
-        if (e.key === "Backspace" && !box.value && i > 0) { boxes[i - 1].focus(); boxes[i - 1].value = ""; }
-        if (e.key === "Enter") { e.preventDefault(); submit(); }
-      });
-      box.addEventListener("paste", (e) => {
-        const t = ((e.clipboardData || window.clipboardData).getData("text") || "").replace(/\D/g, "").slice(0, 6);
-        if (t) { e.preventDefault(); t.split("").forEach((d, j) => { if (boxes[j]) boxes[j].value = d; }); boxes[Math.min(t.length, 5)].focus(); }
-      });
-    });
+    const tools = el("div", "gate-tools");
+    if (st.passkey) {
+      const pk = gateIco(ICON.key, "Use passkey");
+      if (!support.ok) pk.hidden = true;
+      else pk.addEventListener("click", async () => { try { await loginPasskey(); } catch (e) { gateFail(e); } });
+      tools.append(pk);
+    }
+    const inv = gateIco(ICON.link, "Use invite link");
+    inv.addEventListener("click", () => renderInvite(""));
+    tools.append(inv);
+    gate.append(tools);
+  };
+
+  const renderInvite = prefill => {
+    stopGateTimer();
+    paint(gateIcon(ICON.lock));
+    const box = el("div", "gate-invite");
+    const inp = el("input");
+    inp.type = "text"; inp.autocomplete = "off"; inp.spellcheck = false;
+    inp.setAttribute("aria-label", "Invite link");
+    const go = gateGo("Continue");
+    let busy = false;
     const submit = async () => {
-      msg.textContent = "";
-      const code = readCode();
-      if (!/^\d{6}$/.test(code)) { msg.textContent = "Enter the 6-digit code."; boxes[0].focus(); return; }
-      b.disabled = true;
+      if (busy) return;
+      let v = inp.value.trim();
+      if (!v) { gateShake(); inp.focus(); return; }
+      try { const u = new URL(v); const t = u.searchParams.get("invite"); if (t) v = t; } catch (e) {}
+      v = v.replace(/^#?invite=/i, "");
+      if (!/^[A-Za-z0-9_-]{16,200}$/.test(v)) { gateShake(); inp.value = ""; inp.focus(); return; }
+      busy = true; go.disabled = true; inp.disabled = true;
+      passkeyInvite = v;
       try {
-        await api("/api/auth/totp", { method: "POST", body: { code } });
-        wrap.classList.add("code-success");
-        await new Promise(r => setTimeout(r, 420));
-        await onSignedIn("Welcome back ♡");
-      } catch (e) { msg.textContent = e.message; clearBoxes(); b.disabled = false; gate.classList.add("shake"); setTimeout(() => gate.classList.remove("shake"), 450); }
+        await setupPasskey();
+        passkeyInvite = "";
+        await onSignedIn("Passkey added. Admin unlocked ♡");
+      } catch (e) {
+        passkeyInvite = "";
+        busy = false; go.disabled = false; inp.disabled = false;
+        inp.value = ""; inp.focus();
+        gateFail(e);
+      }
     };
-    b.addEventListener("click", submit);
-    gate.append(b);
-    setTimeout(() => boxes[0].focus(), 60);
-  }
-  const invToggle = el("button", "mini", "Join as admin with an invite code");
-  invToggle.type = "button";
-  invToggle.style.marginTop = "10px";
-  invToggle.addEventListener("click", () => {
-    const f = el("label", "field");
-    f.append(el("span", "", "Invite code"));
-    const inp = el("input"); inp.type = "password"; inp.autocomplete = "off"; inp.placeholder = "Paste the code"; inp.setAttribute("aria-label", "Invite code");
-    f.append(inp);
-    const b2 = el("button", "pill pill--dark pill--block", "Continue"); b2.type = "button";
-    const submit = async () => {
-      msg.textContent = "";
-      b2.disabled = true;
-      try {
-        passkeyInvite = inp.value.trim();
-        if (!passkeyInvite) { msg.textContent = "Paste the invite code."; b2.disabled = false; return; }
-        await renderSetupMethods(true);
-      } catch (e) { msg.textContent = e.message; b2.disabled = false; inp.focus(); }
-    };
-    b2.addEventListener("click", submit);
+    go.addEventListener("click", submit);
     inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); submit(); } });
-    // replace gate contents with invite form
-    gate.replaceChildren();
-    gate.append(gateIcon(ICON.lock));
-    gate.append(el("h3", "gate-title", "Join as admin"));
-    const back2 = el("button", "pill pill--light pill--block", "Back"); back2.type = "button"; back2.style.marginTop = "8px";
-    back2.addEventListener("click", () => renderGate());
-    gate.append(f, b2, back2, msg);
-    setTimeout(() => inp.focus(), 60);
-  });
-  gate.append(invToggle);
-  gate.append(msg);
+    box.append(inp, go);
+    gate.append(box);
+    if (st.totp) {
+      const tools = el("div", "gate-tools");
+      const kb = gateIco(ICON.numpad, "Use 6-digit code");
+      kb.addEventListener("click", renderCode);
+      tools.append(kb);
+      gate.append(tools);
+    }
+    if (prefill) { inp.value = prefill; setTimeout(submit, 90); }
+    else setTimeout(() => inp.focus(), 60);
+  };
+
+  if (pendingInvite) {
+    const t = pendingInvite;
+    pendingInvite = "";
+    try { history.replaceState(null, "", location.pathname + "?studio=1"); } catch (e) {}
+    renderInvite(t);
+    return;
+  }
+  renderCode();
 }
+
 function authRow(iconSvg, title, sub, onClick, disabled) {
   const b = el("button", "auth-row");
   b.type = "button";
@@ -1948,25 +2071,28 @@ function renderTotpSetup(r, msg) {
       wrap2.classList.add("code-success");
       await new Promise(r2 => setTimeout(r2, 420));
       await onSignedIn("Google Authenticator is on. Admin unlocked ♡");
-    } catch (e) { localMsg.textContent = e.message; clearBoxes2(); ok.disabled = false; gate.classList.add("shake"); setTimeout(() => gate.classList.remove("shake"), 450); }
+    } catch (e) {
+      if (e && (e.retryAfter || e.code === "locked")) { gateFail(e); return; }
+      localMsg.textContent = e.message; clearBoxes2(); ok.disabled = false; gate.classList.add("shake"); setTimeout(() => gate.classList.remove("shake"), 450);
+    }
   });
   row.append(ok, back);
   gate.append(localMsg, row);
-  setTimeout(() => inp.focus(), 60);
+  setTimeout(() => boxes2[0].focus(), 60);
 }
-async function loginPasskey(msg) {
-  msg.textContent = "";
-  try {
-    const o = await api("/api/auth/passkey/options", { method: "POST" });
-    let assertion;
-    try { assertion = await browserGetPasskey(o.options); }
-    catch (e) { msg.textContent = passkeyErrText(e); return; }
-    await api("/api/auth/passkey/verify", { method: "POST", body: { id: o.id, response: assertion } });
-    await onSignedIn("Welcome back ♡");
-  } catch (e) { msg.textContent = e.message; }
+async function loginPasskey() {
+  const o = await api("/api/auth/passkey/options", { method: "POST" });
+  let assertion;
+  try { assertion = await browserGetPasskey(o.options); }
+  catch (e) { throw new Error(passkeyErrText(e)); }
+  await api("/api/auth/passkey/verify", { method: "POST", body: { id: o.id, response: assertion } });
+  await onSignedIn("Welcome back ♡");
 }
 async function onSignedIn(text) {
   setupTicket = "";
+  pendingInvite = "";
+  stopGateTimer();
+  document.title = "Studio — angel_inlace";
   try { await refreshStatus(); } catch (e) {}
   await loadItems(true);
   renderPanel();
@@ -2047,6 +2173,7 @@ function makeHold(label, ariaLabel, onDone) {
 /* ---------- admin panel ---------- */
 function renderPanel() {
   adm.classList.remove("gate");
+  document.title = "Studio — angel_inlace";
   $("#admGate").hidden = true;
   $("#admGate").replaceChildren();
   $("#admPanel").hidden = false;
@@ -2174,13 +2301,14 @@ async function renderSecurity() {
   invBtn.addEventListener("click", async () => {
     try {
       const r = await api("/api/admin/passkey/invite", { method: "POST" });
+      const link = location.origin + "/?studio=1&invite=" + encodeURIComponent(r.ticket);
       const box2 = el("div", "secret-box");
-      box2.append(el("code", "", r.ticket));
-      const copyB = el("button", "mini", "Copy code"); copyB.type = "button";
-      copyB.addEventListener("click", async () => { toast((await copyText(r.ticket)) ? "Invite code copied." : "Copy the code by hand."); });
+      box2.append(el("code", "", link));
+      const copyB = el("button", "mini", "Copy link"); copyB.type = "button";
+      copyB.addEventListener("click", async () => { toast((await copyText(link)) ? "Invite link copied." : "Copy the link by hand."); });
       box2.append(copyB);
       const note = el("p", "form-msg");
-      note.textContent = "Share this code. It expires in 10 minutes and works once. The other person opens the site, clicks Admin, then “Join as admin with an invite code”.";
+      note.textContent = "Send this link. It expires in 10 minutes and works once. The other person opens it and adds their passkey.";
       // replace the invite row content
       rInv.replaceChildren(iInv, box2);
       rInv.append(note);
@@ -2734,7 +2862,11 @@ $("#fBackFile").addEventListener("change", e => onFileChange(e.target, "back"));
 function boot() {
   $("#year").textContent = String(new Date().getFullYear());
   let studio = false;
-  try { studio = new URLSearchParams(location.search).get("studio") === "1"; } catch (e) {}
+  try {
+    const params = new URLSearchParams(location.search);
+    studio = params.get("studio") === "1";
+    pendingInvite = params.get("invite") || "";
+  } catch (e) {}
   if (studio) { openStudio(); document.documentElement.dataset.aiReady = "1"; return; }
   const sp = String(SALE_PRICE || "").replace(/^₱/, "").trim();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => moveTabPill(true)).catch(() => {});

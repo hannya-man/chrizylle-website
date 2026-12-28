@@ -43,7 +43,7 @@ function doPost(e) {
   try {
     const body = JSON.parse((e && e.postData && e.postData.contents) || "{}");
     const secret = PropertiesService.getScriptProperties().getProperty("SHEETS_SECRET") || "";
-    if (!secret || String(body.secret || "") !== secret) return out({ ok: false, error: "Bad secret" });
+    if (!secret || !safeStr(String(body.secret || ""), secret)) return out({ ok: false, error: "Bad secret" });
     const sh = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
     ensureHeaders(sh);
     if (body.action === "ping") return out({ ok: true });
@@ -84,6 +84,7 @@ function doPost(e) {
       const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(body.dataUrl || ""));
       if (!m) return out({ ok: false, error: "Bad image data" });
       const bytes = Utilities.base64Decode(m[2]);
+      if (bytes.length > 3 * 1024 * 1024) return out({ ok: false, error: "Photo is too large" });
       const folder = getUploadFolder();
       const ext = m[1] === "jpeg" ? "jpg" : m[1];
       const stamp = Utilities.formatDate(new Date(), "GMT+8", "yyyyMMdd-HHmmss");
@@ -102,6 +103,14 @@ function doPost(e) {
 function getUploadFolder() {
   const it = DriveApp.getFoldersByName("angel_inlace uploads");
   return it.hasNext() ? it.next() : DriveApp.createFolder("angel_inlace uploads");
+}
+
+function safeStr(a, b) {
+  const x = String(a == null ? "" : a), y = String(b == null ? "" : b);
+  let d = x.length ^ y.length;
+  const n = Math.max(x.length, y.length);
+  for (let i = 0; i < n; i++) d |= (x.charCodeAt(i) || 0) ^ (y.charCodeAt(i) || 0);
+  return d === 0;
 }
 
 function ensureHeaders(sh) {
