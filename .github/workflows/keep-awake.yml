@@ -28,8 +28,8 @@ jobs:
       - name: Ping the Studio server every 10 minutes
         run: |
           for i in $(seq 1 35); do
-            curl -fsS -m 90 --retry 2 --retry-delay 10 -o /dev/null https://chrizylle-website.onrender.com/api/status \
-              || curl -fsS -m 90 -o /dev/null https://chrizylle-website.onrender.com/
+            curl -fsS -m 90 --retry 2 --retry-delay 10 -o /dev/null https://angel-inlace.onrender.com/api/status \
+              || curl -fsS -m 90 -o /dev/null https://angel-inlace.onrender.com/
             echo "ping $i at $(date -u +%H:%M:%S)"
             if [ "$i" -lt 35 ]; then sleep 600; fi
           done

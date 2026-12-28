@@ -493,7 +493,7 @@ const jsonSmall = express.json({ limit: "64kb" });
 const jsonPhoto = express.json({ limit: "6mb" });
 app.use((req, res, next) => (req.path === "/api/admin/photo" ? next() : jsonSmall(req, res, next)));
 
-const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://docs.google.com https://chrizylle-website.onrender.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://docs.google.com https://angel-inlace.onrender.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");
