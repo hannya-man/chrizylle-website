@@ -27,9 +27,16 @@ jobs:
     steps:
       - name: Ping the Studio server every 10 minutes
         run: |
+          # A free Render server sleeps after 15 minutes. The first ping after a
+          # sleep can get 502 for about a minute while the server wakes up, so
+          # keep trying instead of failing the run.
+          ping() {
+            curl -fsS -m 90 --retry 8 --retry-delay 10 --retry-all-errors -o /dev/null https://angel-inlace.onrender.com/api/status \
+              || curl -fsS -m 90 --retry 3 --retry-delay 10 --retry-all-errors -o /dev/null https://angel-inlace.onrender.com/ \
+              || echo "ping failed at $(date -u +%H:%M:%S); the server may still be waking up"
+          }
           for i in $(seq 1 35); do
-            curl -fsS -m 90 --retry 2 --retry-delay 10 -o /dev/null https://angel-inlace.onrender.com/api/status \
-              || curl -fsS -m 90 -o /dev/null https://angel-inlace.onrender.com/
+            ping
             echo "ping $i at $(date -u +%H:%M:%S)"
             if [ "$i" -lt 35 ]; then sleep 600; fi
           done
